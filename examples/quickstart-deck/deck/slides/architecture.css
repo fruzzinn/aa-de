@@ -3,7 +3,8 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 36px;
+  gap: 28px;
+  padding: 12px 12px 0;
 }
 
 #architecture .arch-row {
@@ -33,7 +34,50 @@
   stroke-linecap: round;
 }
 
-#architecture .arch-annotation {
-  text-align: right;
-  padding-right: 12px;
+#architecture .arch-arrow path.arch-flow-teal {
+  stroke: var(--c-good, #0E6A61);
+}
+
+#architecture .arch-callouts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 120px minmax(0, 1fr) 120px minmax(0, 1fr);
+  gap: 16px;
+  min-height: 82px;
+  align-items: start;
+}
+
+#architecture .arch-callout--compile {
+  grid-column: 3;
+}
+
+#architecture .arch-callout--deliver {
+  grid-column: 5;
+}
+
+#architecture .arch-callout {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  padding-left: 8px;
+}
+
+#architecture .arch-pointer {
+  width: 80px;
+  height: 68px;
+  flex: none;
+  display: block;
+}
+
+#architecture .arch-pointer path.arch-pointer-blue {
+  fill: none;
+  stroke: var(--c-focus, #210ECA);
+  stroke-width: 2.8;
+  stroke-linecap: round;
+}
+
+#architecture .arch-pointer path.arch-pointer-teal {
+  fill: none;
+  stroke: var(--c-good, #0E6A61);
+  stroke-width: 2.8;
+  stroke-linecap: round;
 }

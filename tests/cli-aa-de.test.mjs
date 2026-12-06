@@ -329,6 +329,8 @@ test("npm pack --dry-run --json includes required runtime/skill files and exclud
     "skills/editorial-grammar/SKILL.md",
     "skills/rework-and-delivery/SKILL.md",
     "docs/GUIDE.md",
+    "docs/recipes/editorial-photos.md",
+    "docs/recipes/paperbanana-diagrams.md",
   ]) {
     assert.ok(paths.has(required), `packed tarball must include ${required}`);
   }
@@ -343,11 +345,14 @@ test("npm pack --dry-run --json includes required runtime/skill files and exclud
   }
 });
 
-test("skills preserve lean Wave 1 footprint, valid YAML frontmatter, and npx aa-de commands", () => {
+test("skills preserve lean footprint, standalone CLI completeness, focus/inspection guidance, and deleted pruned files", () => {
+  assert.equal(fs.existsSync(path.join(REPO_ROOT, "skills", "humanizer", "SKILL.md")), false);
+  assert.equal(fs.existsSync(path.join(REPO_ROOT, "CLAUDE.md")), false);
+
   for (const rel of ["skills/editorial-grammar/SKILL.md", "skills/rework-and-delivery/SKILL.md"]) {
     const raw = fs.readFileSync(path.join(REPO_ROOT, rel), "utf8");
     const lines = raw.trimEnd().split("\n");
-    assert.ok(lines.length <= 15, `${rel} must remain lean (got ${lines.length} lines)`);
+    assert.ok(lines.length <= 24, `${rel} must remain lean (got ${lines.length} lines)`);
     assert.equal(lines[0], "---", `${rel} must start with YAML frontmatter`);
     const endIdx = lines.indexOf("---", 1);
     assert.ok(endIdx > 1, `${rel} must close YAML frontmatter`);
@@ -357,6 +362,37 @@ test("skills preserve lean Wave 1 footprint, valid YAML frontmatter, and npx aa-
     assert.match(raw, /npx aa-de /);
     assert.doesNotMatch(raw, /python3 scripts\//);
     assert.doesNotMatch(raw, /npm run fast-edit/);
+  }
+
+  const grammar = fs.readFileSync(path.join(REPO_ROOT, "skills", "editorial-grammar", "SKILL.md"), "utf8");
+  for (const needle of [
+    "npx aa-de init",
+    "npx aa-de build",
+    "npx aa-de verify",
+    "npx aa-de export",
+    "npx aa-de verify-qr",
+    "npx aa-de fast-edit",
+    "deck/spec.yaml",
+    "deck/slides/<id>.html",
+    "deck/slides/<id>.css",
+    "deck/notes_parts/<id>.yaml",
+    "data-focus",
+    ".hl-focus",
+    'marker-end="url(#arrow-blue)"',
+    "#arrow-ink",
+    "#arrow-teal",
+    "#arrow-purple",
+    "tools/arrows.js",
+    ".hand-v2",
+    ".ed-verdict",
+    ".ed-parchment",
+  ]) {
+    assert.ok(grammar.includes(needle), `editorial-grammar SKILL.md missing ${needle}`);
+  }
+
+  const rework = fs.readFileSync(path.join(REPO_ROOT, "skills", "rework-and-delivery", "SKILL.md"), "utf8");
+  for (const needle of ["tools/shoot.js", "tools/arrows.js", "full-resolution", "click-by-click"]) {
+    assert.ok(rework.includes(needle), `rework-and-delivery SKILL.md missing ${needle}`);
   }
 });
 

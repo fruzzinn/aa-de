@@ -41,6 +41,18 @@
     sec.querySelectorAll("[data-in]").forEach((el) => el.classList.toggle("is-in", s >= +el.dataset.in));
     sec.querySelectorAll("[data-out]").forEach((el) => el.classList.toggle("is-out", s >= +el.dataset.out));
     sec.querySelectorAll("[data-only]").forEach((el) => el.classList.toggle("is-now", listAt(el.dataset.only).includes(s)));
+    const focusEls = Array.from(sec.querySelectorAll("[data-focus]"));
+    if (focusEls.length) {
+      const visible = focusEls.filter((el) => shownIn(el, sec));
+      const matched = new Set(visible.filter((el) => listAt(el.dataset.focus).includes(s)));
+      const hasFocus = matched.size > 0;
+      const visibleSet = new Set(visible);
+      focusEls.forEach((el) => {
+        const isVis = visibleSet.has(el);
+        el.classList.toggle("is-focused", isVis && hasFocus && matched.has(el));
+        el.classList.toggle("is-dimmed", isVis && hasFocus && !matched.has(el));
+      });
+    }
     // footer citations use their own attribute so figure CSS can never reach them
     sec.querySelectorAll(".foot-cite [data-cite-steps]").forEach((el) => el.classList.toggle("is-current", listAt(el.dataset.citeSteps).includes(s)));
   }

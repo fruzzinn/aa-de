@@ -13,8 +13,10 @@
   background: #FFFFFF; border: 1px solid rgba(7, 27, 52, 0.14); border-radius: 16px;
   box-shadow: 0 12px 34px rgba(7, 27, 51, 0.12); padding: 14px; position: relative;
 }
-.photo-p3-melt { width: 100%; height: 100%; object-fit: cover; border: none; box-shadow: none; }
-.photo-p4-multiply { max-width: 100%; max-height: 100%; object-fit: contain; mix-blend-mode: multiply; }
+.photo-p3-melt,
+.photo-p3-harmonized { width: 100%; height: 100%; object-fit: cover; border: none; box-shadow: none; }
+.photo-p4-multiply,
+.photo-p4-cutout { max-width: 100%; max-height: 100%; object-fit: contain; mix-blend-mode: multiply; }
 .sample-badge {
   position: absolute; top: 14px; right: 14px; background: #071B33; color: #FFFFFF;
   font-size: 14px; font-weight: 600; letter-spacing: 0.04em; padding: 4px 10px; border-radius: 4px;

@@ -8,6 +8,7 @@
   --c-chip: #EEF2F7;
   --c-footer: #002553;
   --c-focus: #210ECA;
+  --c-focus-ink: #180A99;
   --c-focus-tint: #E9ECFF;
   --c-good: #0E6A61;
   --c-good-tint: #D9EFEB;
@@ -37,6 +38,12 @@
   --c-focus: #1D4ED8;
   --c-focus-ink: #1E40AF;
   --c-focus-tint: #EFF6FF;
+  --c-good: #0F766E;
+  --c-good-tint: #CCFBF1;
+  --c-bad: #B91C1C;
+  --c-bad-tint: #FEE2E2;
+  --c-gold: #92400E;
+  --c-gold-tint: #FEF3C7;
 }
 
 /* 3-Row CSS Grid .canvas with :has() vertical budgeting */
@@ -102,6 +109,36 @@ footer.foot-v2 .foot-muted { color: #B8C8DC; font-size: 15px; }
 }
 .headline-accent { color: var(--c-focus); }
 
+.ed-verdict {
+  margin: 0;
+  padding-top: 20px;
+  border-top: 1px solid var(--c-line);
+  font-size: 32px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.24;
+  color: var(--c-ink);
+}
+.ed-parchment {
+  background: var(--c-parchment);
+  border: 1px solid var(--c-parchment-line);
+  padding: 26px 32px;
+}
+
+.arrow-ink,
+.arrow-blue,
+.arrow-purple,
+.arrow-teal {
+  fill: none;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.arrow-ink { stroke: var(--c-ink); }
+.arrow-blue { stroke: var(--c-focus); }
+.arrow-purple { stroke: #6D28D9; }
+.arrow-teal { stroke: var(--c-good); }
+
 /* Hairline Booktabs (.ledger) — zero vertical borders, zero zebra stripes */
 table.ledger { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 table.ledger thead th { border-top: 2.2px solid var(--c-ink); border-bottom: 1.2px solid var(--c-ink); padding: 12px 16px; text-align: left; font-weight: 600; color: var(--c-ink); }
@@ -117,10 +154,95 @@ table.ledger .col-hero { background: var(--c-good-tint); color: var(--c-good); f
 .hand-v2--bad { color: var(--c-bad); }
 .hand-v2--good { color: var(--c-good); }
 
-/* Dimming & Spotlight Ladder */
+/* Dimming, Focus Spotlighting & Semantic Highlights */
 .is-ghost { opacity: 0.16; }
+[data-focus] {
+  transition: opacity 220ms ease, background-color 220ms ease, box-shadow 220ms ease, border-color 220ms ease;
+}
 .is-dimmed { opacity: 0.25; transition: opacity 220ms ease; }
 .is-backdrop-dim { opacity: 0.08; }
+.is-focused {
+  background-color: var(--c-focus-tint);
+  box-shadow: 0 0 0 10px var(--c-focus-tint), 0 0 0 12px var(--c-focus);
+  border-color: transparent;
+  border-radius: 4px;
+  position: relative;
+  z-index: 2;
+}
+:where(.card-soft).is-focused {
+  border-color: var(--c-focus);
+  border-radius: 14px;
+  box-shadow: 0 0 0 2px var(--c-focus), 0 10px 26px rgba(7, 27, 52, 0.08);
+}
+tr.is-focused {
+  background-color: transparent;
+  box-shadow: none;
+}
+tr.is-focused > td,
+tr.is-focused > th {
+  background-color: var(--c-focus-tint);
+  color: var(--c-ink);
+}
+tr.is-focused > :first-child {
+  box-shadow: inset 4px 0 0 var(--c-focus);
+}
+svg .is-focused {
+  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--c-focus) 32%, transparent));
+}
+
+.hl-focus {
+  --hl-fg: var(--c-focus-ink, var(--c-focus));
+  --hl-bg: var(--c-focus-tint);
+  --hl-accent: var(--c-focus);
+  background-color: var(--hl-bg);
+  color: var(--hl-fg);
+  box-shadow: inset 0 -2px 0 var(--hl-accent);
+}
+.hl-focus--good {
+  --hl-fg: var(--c-good);
+  --hl-bg: var(--c-good-tint);
+  --hl-accent: var(--c-good);
+}
+.hl-focus--bad {
+  --hl-fg: var(--c-bad);
+  --hl-bg: var(--c-bad-tint);
+  --hl-accent: var(--c-bad);
+}
+.hl-focus--gold {
+  --hl-fg: var(--c-gold);
+  --hl-bg: var(--c-gold-tint);
+  --hl-accent: var(--c-gold);
+}
+:where(mark, span, strong, em, code, b, a).hl-focus {
+  padding: 0.04em 0.24em;
+  border-radius: 4px;
+  font-weight: 600;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+:where(div, section, article, aside, li, pre).hl-focus {
+  color: var(--c-ink);
+  box-shadow: inset 4px 0 0 var(--hl-accent);
+  border-color: var(--hl-accent);
+}
+tr.hl-focus {
+  background-color: transparent;
+  box-shadow: none;
+}
+tr.hl-focus > td,
+tr.hl-focus > th {
+  background-color: var(--hl-bg);
+  color: var(--hl-fg);
+  font-weight: 600;
+}
+tr.hl-focus > :first-child {
+  box-shadow: inset 4px 0 0 var(--hl-accent);
+}
+td.hl-focus,
+th.hl-focus {
+  font-weight: 600;
+  box-shadow: inset 0 -2px 0 var(--hl-accent);
+}
 
 /* Live SVG Semantic Token Recoloring (Overrides static Manim fallback hexes!) */
 svg .tok-ink { fill: var(--c-ink); }
@@ -146,7 +268,24 @@ svg .tok-s-bad { stroke: var(--c-bad); }
 
 /* Living [data-flow] connector pulses */
 @keyframes pl-flow { from { stroke-dashoffset: 600; } to { stroke-dashoffset: 0; } }
-path.flow-pulse { stroke-dasharray: 14 586; stroke-linecap: round; stroke-width: 3.4px; opacity: 0.85; animation: pl-flow 3.2s linear infinite; pointer-events: none; }
+path.flow-pulse {
+  fill: none !important;
+  stroke: var(--c-track, #F2C14E) !important;
+  stroke-dasharray: 96 504 !important;
+  stroke-linecap: round !important;
+  stroke-width: var(--flow-pulse-width, 6px) !important;
+  stroke-opacity: 0.96 !important;
+  marker-start: none !important;
+  marker-mid: none !important;
+  marker-end: none !important;
+  filter: drop-shadow(0 0 3px var(--flow-base-stroke, var(--c-focus, #210ECA))) !important;
+  animation: pl-flow 3.2s linear var(--flow-pulse-delay, 0s) infinite !important;
+  pointer-events: none !important;
+}
+html.is-export path.flow-pulse { animation: none !important; display: none !important; }
+:where(html.is-export) .is-dimmed { opacity: 1; transition: none; }
+html.is-export [data-focus],
+html.is-export .is-focused { transition: none; }
 
 /* Bidirectional src-focus citation spotlight */
 .src-hl { background: rgba(255, 200, 87, 0.22); box-shadow: 0 0 0 4px rgba(255, 200, 87, 0.35); border-radius: 3px; }
@@ -221,9 +360,41 @@ path.flow-pulse { stroke-dasharray: 14 586; stroke-linecap: round; stroke-width:
     visibility: hidden !important;
   }
 
+  .is-dimmed {
+    opacity: 1 !important;
+    transition: none !important;
+  }
+
+  .is-focused:not(.hl-focus) {
+    background-color: transparent !important;
+    box-shadow: none !important;
+    transition: none !important;
+  }
+
+  .is-focused.hl-focus:not(tr) {
+    background-color: var(--hl-bg) !important;
+    box-shadow: inset 0 -2px 0 var(--hl-accent) !important;
+    transition: none !important;
+  }
+
+  :where(div, section, article, aside, li, pre).is-focused.hl-focus {
+    box-shadow: inset 4px 0 0 var(--hl-accent) !important;
+  }
+
+  tr.is-focused:not(.hl-focus) > td:not(.hl-focus),
+  tr.is-focused:not(.hl-focus) > th:not(.hl-focus) {
+    background-color: transparent !important;
+    box-shadow: none !important;
+  }
+
+  svg .is-focused:not(.hl-focus) {
+    filter: none !important;
+  }
+
   .cin-bar, .pb-scrim-svg, path.flow-pulse, #deck-blackout { display: none !important; opacity: 0 !important; }
+  path.flow-pulse { animation: none !important; }
 }
 @media (prefers-reduced-motion: reduce) {
-  path.flow-pulse { animation: none !important; display: none; }
-  .cin-fill, .xfade > img, .pb-scrim-svg { transition: none !important; }
+  path.flow-pulse { animation: none !important; display: none !important; }
+  .cin-fill, .xfade > img, .pb-scrim-svg, [data-focus], .is-focused, .is-dimmed { transition: none !important; }
 }

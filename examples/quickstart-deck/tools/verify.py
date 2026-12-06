@@ -1618,8 +1618,9 @@ class _SlideSemanticsParser(HTMLParser):
         in_v = amap.get("data-in")
         out_v = amap.get("data-out")
         only_v = amap.get("data-only")
-        if in_v is not None or out_v is not None or only_v is not None:
-            self._cur["reveals"].append((in_v, out_v, only_v))
+        focus_v = amap.get("data-focus")
+        if in_v is not None or out_v is not None or only_v is not None or focus_v is not None:
+            self._cur["reveals"].append((in_v, out_v, only_v, focus_v))
 
     def handle_data(self, data):
         if self._cur is not None and self._skip_text == 0:
@@ -1798,7 +1799,7 @@ def validate_slide_html_and_css(
         for attr, anchor_id in sl_info["anchors"]:
             if anchor_id not in sl_info["ids"]:
                 fails["arrows"].append(f"{sid}: {attr}='{anchor_id}' anchor id not found in slide")
-        for in_v, out_v, only_v in sl_info["reveals"]:
+        for in_v, out_v, only_v, focus_v in sl_info["reveals"]:
             in_num = None
             out_num = None
             if in_v is not None:
@@ -1819,6 +1820,10 @@ def validate_slide_html_and_css(
                 toks = _parse_step_tokens(only_v)
                 if not toks or any(t > max_steps for t in toks):
                     fails["steps"].append(f"{sid}: invalid data-only={only_v!r} for steps={max_steps}")
+            if focus_v is not None and focus_v.strip() != "":
+                toks = _parse_step_tokens(focus_v)
+                if not toks or any(t > max_steps for t in toks):
+                    fails["steps"].append(f"{sid}: invalid data-focus={focus_v!r} for steps={max_steps}")
 
     for sl in slides:
         sid = sl.get("id", "")
