@@ -1,0 +1,18 @@
+#quickstart .qs-wrap {
+  flex: 1 1 auto;
+  align-items: center;
+}
+
+#quickstart .qs-col {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+#quickstart .qs-gap {
+  margin-top: 8px;
+}
+
+#quickstart .qs-hand {
+  margin-top: 12px;
+}

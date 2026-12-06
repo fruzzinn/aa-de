@@ -1,0 +1,2271 @@
+<!doctype html>
+<html lang="en" data-brand-mode="editorial-light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="deck-source-sha256" content="b38be6a36daf0b5f21b606246ea93c8a6ca0cfd6ddd760a76358dcfbdc804949">
+<title>Open Deck Engine | Editorial HTML and PDF Presentations</title>
+<style>
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #0B1220;
+  color: var(--c-ink, #071B33);
+  font-family: "IBM Plex Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+html.is-export,
+html.is-export body {
+  background: var(--c-paper, #FFFFFF);
+}
+
+#stage {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0B1220;
+}
+
+html.is-export #stage {
+  background: var(--c-paper, #FFFFFF);
+}
+
+#deck {
+  position: relative;
+  width: 1920px;
+  height: 1080px;
+  flex: none;
+  background: var(--c-paper, #FFFFFF);
+  transform: scale(var(--scale, 1));
+  transform-origin: center center;
+  overflow: hidden;
+}
+
+.slide {
+  display: none;
+  position: relative;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  background: var(--c-paper, #FFFFFF);
+  color: var(--c-ink, #071B33);
+}
+
+.slide.is-active {
+  display: block;
+}
+
+svg.defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.arrow-ink {
+  fill: none;
+  stroke: var(--c-ink, #071B33);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.arrow-blue {
+  fill: none;
+  stroke: var(--c-focus, #210ECA);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.arrow-purple {
+  fill: none;
+  stroke: #6D28D9;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.arrow-teal {
+  fill: none;
+  stroke: var(--c-good, #0E6A61);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+header.head {
+  position: absolute;
+  left: 102px;
+  right: 102px;
+  top: 54px;
+  height: 108px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+header.head .eyebrow {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--c-muted, #566D85);
+}
+
+section[data-kind="concept"] header.head .eyebrow {
+  display: none;
+}
+
+header.head h2.title {
+  margin: 0;
+  font-size: 55px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.06;
+  color: var(--c-ink, #071B33);
+  white-space: nowrap;
+}
+
+.top-tag {
+  position: absolute;
+  top: 66px;
+  right: 102px;
+  font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--c-muted, #566D85);
+  letter-spacing: 0.04em;
+}
+
+.figure {
+  position: absolute;
+  left: 102px;
+  right: 102px;
+  top: 196px;
+  bottom: 96px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+}
+
+.stage-body {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 56px;
+  overflow: hidden;
+}
+
+.clips {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+video.clip,
+img.clip-poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+video.clip.is-shown,
+img.clip-poster.is-shown {
+  opacity: 1;
+  visibility: visible;
+}
+
+[data-in],
+[data-out],
+[data-only] {
+  transition: opacity 220ms ease, transform 220ms ease;
+}
+
+[data-in]:not(.is-in),
+[data-out].is-out,
+[data-only]:not(.is-now) {
+  opacity: 0;
+  visibility: hidden;
+}
+
+html.is-export [data-in],
+html.is-export [data-out],
+html.is-export [data-only] {
+  transition: none;
+}
+
+svg .draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+svg .draw.is-drawing {
+  animation: draw-stroke var(--draw-dur, 420ms) cubic-bezier(0.2, 0.7, 0.2, 1) var(--draw-delay, 120ms) forwards;
+}
+
+svg .draw.is-drawn {
+  stroke-dashoffset: 0;
+}
+
+@keyframes draw-stroke {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+footer.foot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 56px;
+  padding: 0 102px;
+  display: grid;
+  grid-template-columns: max-content max-content minmax(0, 1fr) max-content;
+  align-items: center;
+  gap: 28px;
+  background: var(--c-footer, #002553);
+  color: #FFFFFF;
+  font-size: 16px;
+  line-height: 1.25;
+  z-index: 25;
+}
+
+.foot-who {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+}
+
+.foot-mark {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  background: var(--c-track, #F2C14E);
+}
+
+.foot-sep {
+  opacity: 0.55;
+}
+
+.foot-chap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #C7D6E8;
+  font-size: 13px;
+}
+
+.foot-chap-tag {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #8EA8C8;
+}
+
+.foot-chap-name {
+  color: #FFFFFF;
+  font-weight: 500;
+}
+
+.foot-chap-pos {
+  color: #9DB0C7;
+  font-variant-numeric: tabular-nums;
+}
+
+.foot-cite {
+  min-width: 0;
+  color: #9DB0C7;
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.foot-cite .cite {
+  display: none;
+}
+
+.foot-cite .cite.is-current {
+  display: inline;
+}
+
+.foot-page {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: #E2ECF7;
+}
+
+.ed-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 44px;
+  align-items: start;
+}
+
+.ed-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 36px;
+  align-items: start;
+}
+
+.ed-panel {
+  border-top: 2px solid var(--c-ink, #071B33);
+  border-bottom: 1px solid var(--c-line, rgba(7, 27, 52, 0.16));
+  padding: 24px 0 22px;
+  background: transparent;
+}
+
+.ed-panel--focus {
+  border-top-color: var(--c-focus, #210ECA);
+}
+
+.ed-panel--good {
+  border-top-color: var(--c-good, #0E6A61);
+}
+
+.ed-panel--bad {
+  border-top-color: var(--c-bad, #B0322A);
+}
+
+.ed-panel--gold {
+  border-top-color: var(--c-gold, #8A6410);
+}
+
+.ed-kicker {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--c-muted, #566D85);
+  margin: 0 0 10px;
+}
+
+.ed-h3 {
+  margin: 0 0 12px;
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.18;
+  color: var(--c-ink, #071B33);
+}
+
+.ed-p {
+  margin: 0;
+  font-size: 28px;
+  line-height: 1.42;
+  color: var(--c-ink-2, #233C57);
+}
+
+.ed-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  font-size: 28px;
+  line-height: 1.36;
+  color: var(--c-ink-2, #233C57);
+}
+
+.ed-list li {
+  padding-left: 22px;
+  position: relative;
+}
+
+.ed-list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 13px;
+  width: 8px;
+  height: 2px;
+  background: var(--c-focus, #210ECA);
+}
+
+.ed-verdict {
+  margin: 0;
+  padding-top: 20px;
+  border-top: 1px solid var(--c-line, rgba(7, 27, 52, 0.16));
+  font-size: 32px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.24;
+  color: var(--c-ink, #071B33);
+}
+
+.ed-parchment {
+  background: var(--c-parchment, #FCFAF3);
+  border: 1px solid var(--c-parchment-line, #E6DCC2);
+  padding: 26px 32px;
+}
+
+.ed-code {
+  margin: 0;
+  padding: 28px 32px;
+  background: #F4F7FB;
+  border-left: 3px solid var(--c-ink, #071B33);
+  font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 22px;
+  line-height: 1.56;
+  color: var(--c-ink, #071B33);
+  white-space: pre-wrap;
+}
+
+code {
+  font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.88em;
+  color: var(--c-focus, #210ECA);
+}
+
+.ed-code code {
+  color: inherit;
+  font-size: inherit;
+}
+
+.ed-tag {
+  display: inline-block;
+  padding: 6px 14px;
+  border: 1px solid var(--c-line, rgba(7, 27, 52, 0.2));
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--c-ink-2, #233C57);
+  background: var(--c-paper, #FFFFFF);
+}
+
+.ed-tag--focus {
+  border-color: var(--c-focus, #210ECA);
+  color: var(--c-focus, #210ECA);
+  background: var(--c-focus-tint, #E9ECFF);
+}
+
+.ed-tag--good {
+  border-color: var(--c-good, #0E6A61);
+  color: var(--c-good, #0E6A61);
+  background: var(--c-good-tint, #D9EFEB);
+}
+
+.ed-kbd {
+  display: inline-block;
+  min-width: 44px;
+  padding: 4px 12px;
+  text-align: center;
+  border: 1px solid rgba(7, 27, 52, 0.28);
+  font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 19px;
+  font-weight: 600;
+  color: var(--c-ink, #071B33);
+  background: var(--c-paper, #FFFFFF);
+}
+
+.ed-ledger-lg {
+  font-size: 22px;
+}
+
+.ed-ledger-lg thead th {
+  padding: 16px 18px;
+  font-size: 20px;
+}
+
+.ed-ledger-lg tbody td {
+  padding: 18px 18px;
+  font-size: 22px;
+  line-height: 1.38;
+}
+
+html.is-overview #stage {
+  background: #0F172A;
+}
+
+html.is-overview #deck {
+  background: #0F172A;
+}
+
+html.is-overview .slide {
+  display: block;
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1920px;
+  height: 1080px;
+  transform-origin: 0 0;
+  transform: translate(var(--x, 0px), var(--y, 0px)) scale(var(--ov-k, 0.25));
+  outline: 6px solid rgba(255, 255, 255, 0.24);
+  cursor: pointer;
+}
+
+html.is-overview .slide.is-picked {
+  outline: 10px solid var(--c-track, #F2C14E);
+  z-index: 5;
+}
+
+html.is-overview .cin-bar {
+  display: none;
+}
+</style>
+<style>
+/* Open Deck Engine v2 — Editorial Grammar (1920x1080) */
+:root {
+  --c-paper: #FFFFFF;
+  --c-ink: #071B33;
+  --c-ink-2: #233C57;
+  --c-muted: #566D85;
+  --c-line: rgba(7, 27, 52, 0.16);
+  --c-chip: #EEF2F7;
+  --c-footer: #002553;
+  --c-focus: #210ECA;
+  --c-focus-tint: #E9ECFF;
+  --c-good: #0E6A61;
+  --c-good-tint: #D9EFEB;
+  --c-bad: #B0322A;
+  --c-bad-tint: #F6DEDB;
+  --c-gold: #8A6410;
+  --c-gold-tint: #F5EAD2;
+  --c-track: #F2C14E;
+  --c-parchment: #FCFAF3;
+  --c-parchment-line: #E6DCC2;
+}
+[data-brand-mode="editorial-slate"] {
+  --c-ink: #0F172A;
+  --c-ink-2: #334155;
+  --c-muted: #64748B;
+  --c-footer: #0F172A;
+  --c-focus: #1684FF;
+  --c-focus-ink: #0E63CC;
+  --c-focus-tint: #EBF4FF;
+}
+[data-brand-mode="editorial-ink"] {
+  --c-paper: #FCFAF3;
+  --c-ink: #111827;
+  --c-ink-2: #374151;
+  --c-muted: #6B7280;
+  --c-footer: #111827;
+  --c-focus: #1D4ED8;
+  --c-focus-ink: #1E40AF;
+  --c-focus-tint: #EFF6FF;
+}
+
+/* 3-Row CSS Grid .canvas with :has() vertical budgeting */
+.canvas-v2 {
+  display: grid;
+  grid-template-rows: 112px minmax(0, 1fr) auto;
+  row-gap: 24px;
+  padding: 58px 102px 92px;
+  width: 1920px;
+  height: 1080px;
+  box-sizing: border-box;
+  background: var(--c-paper);
+  color: var(--c-ink);
+}
+/* Eyebrow-free monochrome content headers by default */
+section[data-kind="concept"] .slide-head .eyebrow { display: none; }
+section[data-kind="concept"] .slide-head h2 {
+  color: var(--c-ink);
+  font-size: 55px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.06;
+  white-space: nowrap;
+  margin: 0;
+}
+/* Proportional step-granular .cin-bar flush above 56px Oxford-navy footer */
+.cin-bar {
+  position: absolute; left: 0; right: 0; bottom: 56px; height: 24px;
+  display: flex; gap: 3px; padding: 0 102px; align-items: flex-end; z-index: 30;
+  background: transparent;
+}
+.cin-seg { flex: 1 1 0; cursor: pointer; display: flex; flex-direction: column; gap: 2px; }
+.cin-lab { font-size: 11px; font-weight: 600; color: var(--c-muted); letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cin-line { height: 4px; background: rgba(7, 27, 52, 0.14); border-radius: 2px; overflow: hidden; transition: height 160ms ease; }
+.cin-seg:hover .cin-line { height: 6px; }
+.cin-fill { height: 100%; width: 100%; background: var(--c-bad); transform-origin: left center; transform: scaleX(0); transition: transform 450ms cubic-bezier(.2,.7,.2,1); }
+
+/* Readable 56px footer chrome (>= 16px) */
+footer.foot-v2 {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 56px;
+  background: var(--c-footer); color: #FFFFFF;
+  display: grid; grid-template-columns: max-content max-content minmax(0,1fr) max-content;
+  align-items: center; gap: 28px; padding: 0 102px;
+  font-size: 16px; line-height: 1.25; box-sizing: border-box;
+}
+footer.foot-v2 .foot-muted { color: #B8C8DC; font-size: 15px; }
+
+/* Optional brand-aware card & ultra-minimal single-element stage */
+.card-soft {
+  background: var(--c-paper);
+  border: 1px solid var(--c-line);
+  border-radius: 14px;
+  padding: 28px 32px;
+}
+.stage-minimal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  height: 100%;
+  text-align: center;
+}
+.headline-accent { color: var(--c-focus); }
+
+/* Hairline Booktabs (.ledger) — zero vertical borders, zero zebra stripes */
+table.ledger { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+table.ledger thead th { border-top: 2.2px solid var(--c-ink); border-bottom: 1.2px solid var(--c-ink); padding: 12px 16px; text-align: left; font-weight: 600; color: var(--c-ink); }
+table.ledger tbody td { padding: 12px 16px; border: none; color: var(--c-ink-2); }
+table.ledger tbody tr:last-child td { border-bottom: 2.2px solid var(--c-ink); }
+table.ledger .col-hero { background: var(--c-good-tint); color: var(--c-good); font-weight: 600; }
+
+/* Professor's Pen (Caveat Medium 500 ~32px, lowercase, -1.5deg tilt) */
+.hand-v2 {
+  font-family: "Caveat", cursive; font-weight: 500; font-size: 32px; line-height: 1.05;
+  color: var(--c-focus); transform: rotate(-1.5deg); display: inline-block;
+}
+.hand-v2--bad { color: var(--c-bad); }
+.hand-v2--good { color: var(--c-good); }
+
+/* Dimming & Spotlight Ladder */
+.is-ghost { opacity: 0.16; }
+.is-dimmed { opacity: 0.25; transition: opacity 220ms ease; }
+.is-backdrop-dim { opacity: 0.08; }
+
+/* Live SVG Semantic Token Recoloring (Overrides static Manim fallback hexes!) */
+svg .tok-ink { fill: var(--c-ink); }
+svg .tok-ink2 { fill: var(--c-ink-2); }
+svg .tok-muted { fill: var(--c-muted); }
+svg .tok-focus { fill: var(--c-focus); }
+svg .tok-good { fill: var(--c-good); }
+svg .tok-bad { fill: var(--c-bad); }
+svg .tok-gold { fill: var(--c-gold); }
+svg .tok-s-ink { stroke: var(--c-ink); }
+svg .tok-s-focus { stroke: var(--c-focus); }
+svg .tok-s-good { stroke: var(--c-good); }
+svg .tok-s-bad { stroke: var(--c-bad); }
+
+/* Transparent PNG zero-dip plus-lighter crossfade */
+.xfade { position: relative; isolation: isolate; }
+.xfade > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; mix-blend-mode: plus-lighter; transition: opacity 260ms linear; }
+
+/* PaperBanana-Slide PB-1 / PB-2 Progressive Spotlight Stage */
+.pb-stage { position: relative; display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; }
+.pb-stage img.pb-img { max-width: 100%; max-height: 100%; object-fit: contain; mix-blend-mode: multiply; cursor: zoom-in; }
+.pb-scrim-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; transition: opacity 260ms cubic-bezier(.2,.7,.2,1); }
+
+/* Living [data-flow] connector pulses */
+@keyframes pl-flow { from { stroke-dashoffset: 600; } to { stroke-dashoffset: 0; } }
+path.flow-pulse { stroke-dasharray: 14 586; stroke-linecap: round; stroke-width: 3.4px; opacity: 0.85; animation: pl-flow 3.2s linear infinite; pointer-events: none; }
+
+/* Bidirectional src-focus citation spotlight */
+.src-hl { background: rgba(255, 200, 87, 0.22); box-shadow: 0 0 0 4px rgba(255, 200, 87, 0.35); border-radius: 3px; }
+.src-dim { opacity: 0.28 !important; transition: opacity 150ms ease; }
+
+/* Presenter blackout overlay (B key) */
+#deck-blackout { position: fixed; inset: 0; background: #002553; z-index: 9500; display: none; }
+#deck-blackout.open { display: block; }
+
+@page {
+  size: 20in 11.25in;
+  margin: 0;
+}
+
+@media print {
+  html,
+  body,
+  html.is-overview,
+  html.is-overview body {
+    width: 1920px !important;
+    height: auto !important;
+    overflow: visible !important;
+    background: var(--c-paper, #FFFFFF) !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  #stage,
+  html.is-overview #stage,
+  #deck,
+  html.is-overview #deck {
+    position: static !important;
+    inset: auto !important;
+    width: 1920px !important;
+    height: auto !important;
+    display: block !important;
+    transform: none !important;
+    overflow: visible !important;
+    background: var(--c-paper, #FFFFFF) !important;
+  }
+
+  .slide,
+  html.is-overview .slide {
+    display: block !important;
+    position: relative !important;
+    left: auto !important;
+    top: auto !important;
+    width: 1920px !important;
+    height: 1080px !important;
+    transform: none !important;
+    outline: none !important;
+    border: none !important;
+    page-break-after: always;
+    break-after: page;
+  }
+
+  .slide:last-child,
+  html.is-overview .slide:last-child {
+    page-break-after: auto;
+    break-after: auto;
+  }
+
+  [data-in],
+  [data-only] {
+    opacity: 1 !important;
+    visibility: visible !important;
+    transition: none !important;
+  }
+
+  [data-out] {
+    opacity: 0 !important;
+    visibility: hidden !important;
+  }
+
+  .cin-bar, .pb-scrim-svg, path.flow-pulse, #deck-blackout { display: none !important; opacity: 0 !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  path.flow-pulse { animation: none !important; display: none; }
+  .cin-fill, .xfade > img, .pb-scrim-svg { transition: none !important; }
+}
+</style>
+<style>
+/* Open Deck Engine v2 — 4-Mode Editorial Photo Mounting Primitives */
+.photo-p1-stage { width: 100%; height: 100%; object-fit: cover; border: 1px solid rgba(7, 27, 52, 0.16); border-radius: 0; }
+.photo-p2-window {
+  background: #FFFFFF; border: 1px solid rgba(7, 27, 52, 0.18); border-radius: 10px;
+  box-shadow: 0 16px 40px rgba(7, 27, 51, 0.14); overflow: hidden;
+}
+.photo-p2-chrome {
+  height: 30px; background: #EEF2F7; display: flex; align-items: center; gap: 7px; padding: 0 12px;
+  font-size: 13px; color: #566D85; border-bottom: 1px solid rgba(7, 27, 52, 0.12);
+}
+.photo-p2-dot { width: 10px; height: 10px; border-radius: 50%; background: #C8D3E0; display: inline-block; }
+.specimen-card {
+  background: #FFFFFF; border: 1px solid rgba(7, 27, 52, 0.14); border-radius: 16px;
+  box-shadow: 0 12px 34px rgba(7, 27, 51, 0.12); padding: 14px; position: relative;
+}
+.photo-p3-melt { width: 100%; height: 100%; object-fit: cover; border: none; box-shadow: none; }
+.photo-p4-multiply { max-width: 100%; max-height: 100%; object-fit: contain; mix-blend-mode: multiply; }
+.sample-badge {
+  position: absolute; top: 14px; right: 14px; background: #071B33; color: #FFFFFF;
+  font-size: 14px; font-weight: 600; letter-spacing: 0.04em; padding: 4px 10px; border-radius: 4px;
+}
+.photo-credit-micro { font-size: 12px; color: #566D85; margin-top: 6px; text-align: right; }
+</style>
+<style id="tokens">
+:root {
+  --font-display: "Instrument Serif", Georgia, serif;
+  --font-text: "IBM Plex Sans", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --font-hand: "Caveat", cursive;
+  --stage-w: 1920px;
+  --stage-h: 1080px;
+  --stage-margin-x: 102px;
+  --fs-l: 55px;
+  --fs-m: 30px;
+  --fs-s: 24px;
+  --c-paper: #FFFFFF;
+  --c-ink: #071B33;
+  --c-ink-2: #233C57;
+  --c-muted: #566D85;
+  --c-focus: #210ECA;
+  --c-focus-tint: #E9ECFF;
+  --c-good: #0E6A61;
+  --c-bad: #B0322A;
+  --c-gold: #8A6410;
+}
+</style>
+<style id="slide-css">
+#cover .cover-wrap {
+  position: absolute;
+  left: 102px;
+  right: 102px;
+  top: 168px;
+  bottom: 120px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 24px;
+}
+
+#cover .cover-bar {
+  width: 90px;
+  height: 6px;
+  background: var(--c-bad, #B0322A);
+}
+
+#cover .cover-eyebrow {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--c-muted, #566D85);
+}
+
+#cover .cover-title {
+  margin: 0;
+  font-size: 92px;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.02;
+  color: var(--c-ink, #071B33);
+}
+
+#cover .cover-sub {
+  margin: 0;
+  max-width: 1180px;
+  font-size: 32px;
+  line-height: 1.42;
+  color: var(--c-ink-2, #233C57);
+}
+
+#cover .cover-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 12px;
+}
+
+#cover .cover-note {
+  margin-top: 22px;
+}
+
+#architecture .arch-stage {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 36px;
+}
+
+#architecture .arch-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 120px minmax(0, 1fr) 120px minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+}
+
+#architecture .arch-box {
+  min-height: 280px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+
+#architecture .arch-arrow svg {
+  width: 120px;
+  height: 48px;
+  display: block;
+}
+
+#architecture .arch-arrow path.sketch-path {
+  fill: none;
+  stroke: var(--c-focus, #210ECA);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+#architecture .arch-annotation {
+  text-align: right;
+  padding-right: 12px;
+}
+
+#prerequisites .prereq-wrap {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 44px;
+}
+
+#prerequisites .prereq-note {
+  max-width: 1360px;
+}
+
+#quickstart .qs-wrap {
+  flex: 1 1 auto;
+  align-items: center;
+}
+
+#quickstart .qs-col {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+#quickstart .qs-gap {
+  margin-top: 8px;
+}
+
+#quickstart .qs-hand {
+  margin-top: 12px;
+}
+
+#grammar .gram-wrap {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 36px;
+}
+
+#grammar .gram-channels {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 28px;
+}
+
+#grammar .gram-bottom {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) 96px minmax(0, 1fr);
+  align-items: center;
+  gap: 20px;
+}
+
+#grammar .gram-arrow svg {
+  width: 96px;
+  height: 48px;
+  display: block;
+}
+
+#grammar .gram-arrow path.sketch-path {
+  fill: none;
+  stroke: var(--c-good, #0E6A61);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+#agents .agents-wrap {
+  flex: 1 1 auto;
+  align-items: center;
+}
+
+#agents .agents-right {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+#controls .ctrl-wrap {
+  position: absolute;
+  left: 102px;
+  right: 102px;
+  top: 78px;
+  bottom: 92px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+#controls .ctrl-head {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+#controls .ctrl-bar {
+  width: 90px;
+  height: 6px;
+  background: var(--c-bad, #B0322A);
+}
+
+#controls .ctrl-title {
+  margin: 0;
+  font-size: 64px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.06;
+  color: var(--c-ink, #071B33);
+}
+
+#controls .ctrl-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.9fr);
+  gap: 48px;
+  align-items: start;
+}
+
+#controls .ctrl-share {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+#controls .ctrl-pen {
+  margin-top: 14px;
+}
+</style>
+</head>
+<body>
+<svg class="defs" aria-hidden="true" focusable="false"><defs>
+  <marker id="arrow-ink" viewBox="0 0 24 24" refX="20" refY="12" markerWidth="24" markerHeight="24" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M6 4 L20 12 L6 20" class="arrow-ink"/></marker>
+  <marker id="arrow-blue" viewBox="0 0 24 24" refX="20" refY="12" markerWidth="24" markerHeight="24" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M6 4 L20 12 L6 20" class="arrow-blue"/></marker>
+  <marker id="arrow-purple" viewBox="0 0 24 24" refX="20" refY="12" markerWidth="24" markerHeight="24" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M6 4 L20 12 L6 20" class="arrow-purple"/></marker>
+  <marker id="arrow-teal" viewBox="0 0 24 24" refX="20" refY="12" markerWidth="24" markerHeight="24" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M6 4 L20 12 L6 20" class="arrow-teal"/></marker>
+</defs></svg>
+<div id="stage">
+<main id="deck">
+<section class="slide" id="cover" data-kind="cover" data-chapter="1" data-steps="1" aria-label="Open Deck Engine">
+<div class="stage-body">
+<div class="cover-wrap">
+  <div class="cover-bar"></div>
+  <p class="cover-eyebrow">OPEN-SOURCE PRESENTATION ENGINE</p>
+  <h1 class="cover-title">Open Deck Engine</h1>
+  <p class="cover-sub">Editorial 1920x1080 HTML and PDF presentations built with an 18-module runtime, lean craft rules, and deterministic quality checks.</p>
+  <div class="cover-tags">
+    <span class="ed-tag ed-tag--focus">18-Module v2 Runtime</span>
+    <span class="ed-tag ed-tag--good">Single-File HTML + 16:9 PDF</span>
+    <span class="ed-tag">Deterministic QA Gates</span>
+    <span class="ed-tag">MIT License</span>
+  </div>
+  <div class="cover-note">
+    <span class="hand-v2">plain html, yaml, svg, and zero runtime cdn calls</span>
+  </div>
+</div>
+</div>
+<footer class="foot footer">
+  <span class="foot-who"><span class="foot-mark" aria-hidden="true"></span>Open Deck Engine<span class="foot-sep">·</span>v2 Quickstart</span>
+  
+  <span class="foot-cite"></span>
+  <span class="foot-page">01 / 07</span>
+</footer>
+</section>
+
+<section class="slide" id="architecture" data-kind="concept" data-chapter="1" data-steps="3" aria-label="How the v2 Engine Builds">
+<header class="head">
+  <h2 class="title">How the v2 Engine Builds</h2>
+</header>
+<div class="top-tag" aria-hidden="true">v2.0</div>
+<div class="figure">
+<div class="arch-stage">
+  <div class="arch-row">
+    <div class="ed-panel arch-box" data-in="1">
+      <p class="ed-kicker">01 / AUTHOR</p>
+      <h3 class="ed-h3">Plain Spec + Slides</h3>
+      <p class="ed-p">Write <code>deck/spec.yaml</code>, semantic slide HTML, scoped CSS, and YAML speaker notes.</p>
+    </div>
+
+    <div class="arch-arrow" data-in="2">
+      <svg viewBox="0 0 120 48" aria-hidden="true">
+        <path class="sketch-path" data-flow d="M 8 24 L 106 24" marker-end="url(#arrow-blue)"></path>
+      </svg>
+    </div>
+
+    <div class="ed-panel ed-panel--focus arch-box" data-in="2">
+      <p class="ed-kicker">02 / COMPILE</p>
+      <h3 class="ed-h3">18-Module v2 Engine</h3>
+      <p class="ed-p"><code>build-v2.py</code> validates tokens, scopes CSS, embeds runtime JS, and verifies layout rules.</p>
+    </div>
+
+    <div class="arch-arrow" data-in="3">
+      <svg viewBox="0 0 120 48" aria-hidden="true">
+        <path class="sketch-path" data-flow d="M 8 24 L 106 24" marker-end="url(#arrow-teal)"></path>
+      </svg>
+    </div>
+
+    <div class="ed-panel ed-panel--good arch-box" data-in="3">
+      <p class="ed-kicker">03 / DELIVER</p>
+      <h3 class="ed-h3">HTML + 16:9 PDF</h3>
+      <p class="ed-p">Emit a self-contained <code>deck.html</code> and lossless <code>1920x1080</code> pages via <code>export_pdf.js</code>.</p>
+    </div>
+  </div>
+
+  <div class="arch-annotation" data-in="3">
+    <span class="hand-v2">all assets inline cleanly for offline projection</span>
+  </div>
+</div>
+
+<p class="ed-verdict">One declarative spec compiles into an interactive offline deck and lossless 16:9 PDF.</p>
+</div>
+<footer class="foot footer">
+  <span class="foot-who"><span class="foot-mark" aria-hidden="true"></span>Open Deck Engine<span class="foot-sep">·</span>v2 Quickstart</span>
+  <span class="foot-chap"><span class="foot-chap-tag">CHAPTER</span><span class="foot-chap-name">Engine</span><span class="foot-chap-pos">1 / 2</span></span>
+  <span class="foot-cite"></span>
+  <span class="foot-page">02 / 07</span>
+</footer>
+</section>
+
+<section class="slide" id="prerequisites" data-kind="concept" data-chapter="1" data-steps="1" aria-label="Three Setup Tiers">
+<header class="head">
+  <h2 class="title">Three Setup Tiers</h2>
+</header>
+<div class="top-tag" aria-hidden="true">v2.0</div>
+<div class="figure">
+<div class="prereq-wrap">
+  <table class="ledger ed-ledger-lg">
+    <thead>
+      <tr>
+        <th>Tier</th>
+        <th>Capabilities Unlocked</th>
+        <th>Required Tools</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="col-hero">Tier 1: Core</td>
+        <td>Scaffold, author, verify static rules, and bundle single-file HTML</td>
+        <td>Python &ge; 3.10 (PyYAML), Node.js &ge; 20, modern browser</td>
+      </tr>
+      <tr>
+        <td>Tier 2: PDF &amp; QA</td>
+        <td>Lossless 1920x1080 PDF export, SVG arrow checks, full-res step shots</td>
+        <td>Chromium or Playwright (<code>npx playwright install chromium</code>)</td>
+      </tr>
+      <tr>
+        <td>Tier 3: Media Studio</td>
+        <td>Transparent Manim clips, vtracer cast SVGs, P1 to P4 photo modes</td>
+        <td>Manim CE &ge; 0.22.1, ffmpeg (VP9), vtracer, svgo, roughjs, Pillow</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="ed-parchment prereq-note">
+    <p class="ed-p"><strong>Install only what your talk uses:</strong> Tier 1 runs locally and in minimal CI containers with zero browser or GPU dependencies.</p>
+  </div>
+</div>
+
+<p class="ed-verdict">Start presenting with Python and Node alone; add Chromium and studio tools on demand.</p>
+</div>
+<footer class="foot footer">
+  <span class="foot-who"><span class="foot-mark" aria-hidden="true"></span>Open Deck Engine<span class="foot-sep">·</span>v2 Quickstart</span>
+  <span class="foot-chap"><span class="foot-chap-tag">CHAPTER</span><span class="foot-chap-name">Engine</span><span class="foot-chap-pos">2 / 2</span></span>
+  <span class="foot-cite"></span>
+  <span class="foot-page">03 / 07</span>
+</footer>
+</section>
+
+<section class="slide" id="quickstart" data-kind="concept" data-chapter="2" data-steps="2" aria-label="Sixty-Second Quickstart">
+<header class="head">
+  <h2 class="title">Sixty-Second Quickstart</h2>
+</header>
+<div class="top-tag" aria-hidden="true">v2.0</div>
+<div class="figure">
+<div class="qs-wrap ed-grid-2">
+  <div class="qs-col" data-in="1">
+    <p class="ed-kicker">THREE COMMANDS</p>
+    <pre class="ed-code"><code># 1. Scaffold a full v2 deck
+python3 scripts/scaffold-deck.py my-talk \
+  --title "My Technical Talk"
+
+# 2. Merge notes and bundle offline HTML
+python3 my-talk/tools/merge_notes.py
+python3 my-talk/deck/build.py --export --strict
+
+# 3. Export 1920x1080 PDF + run quality gate
+node my-talk/deck/export_pdf.js \
+  my-talk/build/export-test/deck.html my-talk/dist/deck.pdf
+python3 my-talk/tools/verify.py --no-build --skip-browser</code></pre>
+  </div>
+
+  <div class="qs-col" data-in="2">
+    <p class="ed-kicker">GENERATED ARTIFACTS</p>
+    <div class="ed-panel ed-panel--focus">
+      <h3 class="ed-h3">my-talk/dist/deck.html</h3>
+      <p class="ed-p">Self-contained HTML bundle with inlined CSS, player runtime, notes, and local assets.</p>
+    </div>
+    <div class="ed-panel ed-panel--good qs-gap">
+      <h3 class="ed-h3">my-talk/dist/deck.pdf</h3>
+      <p class="ed-p">Exact 1920x1080 lossless pages ready for archival sharing and conference upload.</p>
+    </div>
+    <div class="qs-hand">
+      <span class="hand-v2 hand-v2--good">opens straight from file:// with zero server</span>
+    </div>
+  </div>
+</div>
+
+<p class="ed-verdict">Scaffold, bundle, and verify a complete 1920x1080 deck in under a minute.</p>
+</div>
+<footer class="foot footer">
+  <span class="foot-who"><span class="foot-mark" aria-hidden="true"></span>Open Deck Engine<span class="foot-sep">·</span>v2 Quickstart</span>
+  <span class="foot-chap"><span class="foot-chap-tag">CHAPTER</span><span class="foot-chap-name">Workflow</span><span class="foot-chap-pos">1 / 2</span></span>
+  <span class="foot-cite"></span>
+  <span class="foot-page">04 / 07</span>
+</footer>
+</section>
+
+<section class="slide" id="grammar" data-kind="concept" data-chapter="2" data-steps="3" aria-label="Editorial Grammar and Reveals">
+<header class="head">
+  <h2 class="title">Editorial Grammar and Reveals</h2>
+</header>
+<div class="top-tag" aria-hidden="true">v2.0</div>
+<div class="figure">
+<div class="gram-wrap">
+  <div class="gram-channels" data-in="1">
+    <div class="ed-panel ed-panel--focus">
+      <p class="ed-kicker">FOCUS / MECHANISM</p>
+      <h3 class="ed-h3">#210ECA Cobalt</h3>
+      <p class="ed-p">Active components, live flow pulses, and editorial margin pen.</p>
+    </div>
+    <div class="ed-panel ed-panel--good">
+      <p class="ed-kicker">SAFE / VERIFIED [■]</p>
+      <h3 class="ed-h3">#0E6A61 Teal</h3>
+      <p class="ed-p">Hero metrics, verified outputs, and booktabs hero columns.</p>
+    </div>
+    <div class="ed-panel ed-panel--bad">
+      <p class="ed-kicker">RISK / FAILURE [▲]</p>
+      <h3 class="ed-h3">#B0322A Crimson</h3>
+      <p class="ed-p">Failure markers, trust boundaries, and chapter accent bars.</p>
+    </div>
+    <div class="ed-panel ed-panel--gold">
+      <p class="ed-kicker">OPEN / TRUTH [●]</p>
+      <h3 class="ed-h3">#8A6410 Ochre</h3>
+      <p class="ed-p">Ground-truth references, open questions, and annotations.</p>
+    </div>
+  </div>
+
+  <div class="gram-bottom">
+    <div class="ed-parchment gram-def" data-in="2">
+      <p class="ed-kicker">STEP REVEALS &amp; WHITESPACE</p>
+      <p class="ed-p">Keep <strong>78% to 94%</strong> pure white space. Use <code>data-in="1..N"</code> to pace arguments without hiding content from exported handouts.</p>
+    </div>
+
+    <div class="gram-arrow" data-in="3">
+      <svg viewBox="0 0 96 48" aria-hidden="true">
+        <path class="sketch-path" d="M 6 24 L 84 24" marker-end="url(#arrow-teal)"></path>
+      </svg>
+    </div>
+
+    <div class="ed-panel ed-panel--good gram-step3" data-in="3">
+      <p class="ed-kicker">STEP 3 / RUNTIME ERGONOMICS</p>
+      <p class="ed-p">Press-to-Finish snaps draws cleanly. Click any visual to launch the 94% FLIP Lightbox.</p>
+    </div>
+  </div>
+</div>
+
+<p class="ed-verdict">Consistent 4-channel wiring and hairline whitespace keep every slide calm and legible.</p>
+</div>
+<footer class="foot footer">
+  <span class="foot-who"><span class="foot-mark" aria-hidden="true"></span>Open Deck Engine<span class="foot-sep">·</span>v2 Quickstart</span>
+  <span class="foot-chap"><span class="foot-chap-tag">CHAPTER</span><span class="foot-chap-name">Workflow</span><span class="foot-chap-pos">2 / 2</span></span>
+  <span class="foot-cite"></span>
+  <span class="foot-page">05 / 07</span>
+</footer>
+</section>
+
+<section class="slide" id="agents" data-kind="concept" data-chapter="3" data-steps="2" aria-label="Built for Coding Agents">
+<header class="head">
+  <h2 class="title">Built for Coding Agents</h2>
+</header>
+<div class="top-tag" aria-hidden="true">v2.0</div>
+<div class="figure">
+<div class="agents-wrap ed-grid-2">
+  <div class="ed-panel ed-panel--focus" data-in="1">
+    <p class="ed-kicker">MINIMAL CONTEXT + CODE ENFORCEMENT</p>
+    <h3 class="ed-h3">Routed via AGENTS.md</h3>
+    <ul class="ed-list">
+      <li><code>AGENTS.md</code> exposes exact build and verification commands</li>
+      <li><code>skills/editorial-grammar/SKILL.md</code> holds visual craft rules</li>
+      <li>Mechanical rules run as executable checks in <code>verify.py</code></li>
+      <li>Studio scripts validate photos, vectors, and manifests</li>
+      <li>Zero prompt bloat keeps coding agents focused on slides</li>
+    </ul>
+  </div>
+
+  <div class="agents-right" data-in="2">
+    <p class="ed-kicker">DETERMINISTIC VERIFICATION GATE</p>
+    <table class="ledger ed-ledger-lg">
+      <thead>
+        <tr>
+          <th>Check</th>
+          <th>Enforces</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>tools/verify.py</code></td>
+          <td>Tokens, density, steps, rhythm, AI-slop, viewport fit</td>
+        </tr>
+        <tr>
+          <td><code>tools/arrows.js</code></td>
+          <td>Live SVG connector geometry, markers, and anchors</td>
+        </tr>
+        <tr>
+          <td><code>scripts/scrub-check.mjs</code></td>
+          <td>Zero leaked private strings, IPs, or tokens</td>
+        </tr>
+        <tr>
+          <td class="col-hero"><code>npm run check</code></td>
+          <td>Full CI gate: scrub, syntax, tests, demo build</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<p class="ed-verdict">Concise craft rules and deterministic checks let coding agents ship reliable decks.</p>
+</div>
+<footer class="foot footer">
+  <span class="foot-who"><span class="foot-mark" aria-hidden="true"></span>Open Deck Engine<span class="foot-sep">·</span>v2 Quickstart</span>
+  <span class="foot-chap"><span class="foot-chap-tag">CHAPTER</span><span class="foot-chap-name">Agents</span><span class="foot-chap-pos">1 / 2</span></span>
+  <span class="foot-cite"></span>
+  <span class="foot-page">06 / 07</span>
+</footer>
+</section>
+
+<section class="slide" id="controls" data-kind="thanks" data-chapter="3" data-steps="1" aria-label="Controls and Portable Sharing">
+<div class="stage-body">
+<div class="ctrl-wrap">
+  <div class="ctrl-head">
+    <div class="ctrl-bar"></div>
+    <p class="ed-kicker">PRESENTING AND SHARING</p>
+    <h1 class="ctrl-title">Controls and Portable Sharing</h1>
+  </div>
+
+  <div class="ctrl-grid">
+    <table class="ledger ed-ledger-lg">
+      <thead>
+        <tr>
+          <th>Key / Gesture</th>
+          <th>Presenter Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="ed-kbd">&rarr;</span> <span class="ed-kbd">Space</span></td>
+          <td>Advance next step (or snap active draw animation)</td>
+        </tr>
+        <tr>
+          <td><span class="ed-kbd">&larr;</span> <span class="ed-kbd">PgUp</span></td>
+          <td>Step backward through reveals and slides</td>
+        </tr>
+        <tr>
+          <td><span class="ed-kbd">Esc</span> <span class="ed-kbd">O</span> / <span class="ed-kbd">N</span></td>
+          <td>Toggle slide Overview grid or detached Speaker Notes</td>
+        </tr>
+        <tr>
+          <td><span class="ed-kbd">B</span> / <span class="ed-kbd">F</span></td>
+          <td>Instant navy blackout or browser fullscreen</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="ed-parchment ctrl-share">
+      <p class="ed-kicker">PORTABLE OUTPUTS</p>
+      <h3 class="ed-h3">Share Anywhere</h3>
+      <p class="ed-p">Send <code>dist/deck.html</code> as one offline file, host it on static pages, or attach <code>dist/deck.pdf</code> for archival handouts.</p>
+      <div class="ctrl-pen">
+        <span class="hand-v2">click any figure during q&amp;a to zoom 94%</span>
+      </div>
+    </div>
+  </div>
+
+  <p class="ed-verdict">Clone, scaffold, build, and present cleanly from any laptop.</p>
+</div>
+</div>
+<footer class="foot footer">
+  <span class="foot-who"><span class="foot-mark" aria-hidden="true"></span>Open Deck Engine<span class="foot-sep">·</span>v2 Quickstart</span>
+  <span class="foot-chap"><span class="foot-chap-tag">CHAPTER</span><span class="foot-chap-name">Agents</span><span class="foot-chap-pos">2 / 2</span></span>
+  <span class="foot-cite"></span>
+  <span class="foot-page">07 / 07</span>
+</footer>
+</section>
+</main>
+</div>
+<script type="application/json" id="deck-data">{"title": "Open Deck Engine", "presenter": "Open Deck Engine", "org": "v2 Quickstart", "slides": [{"id": "cover", "kind": "cover", "title": "Open Deck Engine", "steps": 1, "notes": [["▸ Title slide opens cleanly.", "Welcome to Open Deck Engine.", "Plain HTML, YAML, and SVG compile into calm 1920x1080 slides."]]}, {"id": "architecture", "kind": "concept", "title": "How the v2 Engine Builds", "steps": 3, "notes": [["▸ Author column appears on the left.", "Start with plain text files.", "Write your slide order in spec.yaml and keep CSS scoped per slide."], ["▸ First flow arrow and compile column draw on.", "build-v2.py compiles the deck.", "It checks fonts, scopes every rule, and wires the player runtime."], ["▸ Second arrow and delivery column finish the pipeline.", "Two clean outputs land on disk.", "Share one offline HTML file or export lossless 1920x1080 PDF pages."]]}, {"id": "prerequisites", "kind": "concept", "title": "Three Setup Tiers", "steps": 1, "notes": [["▸ Three-tier setup table appears.", "Keep your local setup light.", "Python and Node run builds, static checks, and HTML bundling.", "Add Chromium for PDFs, and install studio tools only when needed."]]}, {"id": "quickstart", "kind": "concept", "title": "Sixty-Second Quickstart", "steps": 2, "notes": [["▸ Three quickstart commands appear on the left.", "Three commands build any deck.", "Scaffold a folder, merge notes, compile HTML, and run verify.py."], ["▸ Output artifact summary appears on the right.", "No local server is needed.", "Open dist/deck.html directly in a browser or hand out dist/deck.pdf."]]}, {"id": "grammar", "kind": "concept", "title": "Editorial Grammar and Reveals", "steps": 3, "notes": [["▸ Four semantic color channels appear across the top.", "Every color has one job.", "Cobalt marks focus, teal marks verified wins, crimson marks risk, ochre marks truth."], ["▸ Parchment whitespace rule appears below.", "Open space gives each point room to breathe.", "Step reveals pace your talk while staying clear in handouts."], ["▸ Connector arrow and runtime ergonomics panel appear.", "Press-to-Finish keeps live delivery smooth.", "Click any figure during Q and A to zoom it full screen."]]}, {"id": "agents", "kind": "concept", "title": "Built for Coding Agents", "steps": 2, "notes": [["▸ Agent workflow summary appears on the left.", "Coding agents read AGENTS.md first.", "Lean craft rules pair with executable lints instead of bloated prose."], ["▸ Deterministic verification ledger appears on the right.", "Every check runs locally and in CI.", "verify.py, arrows.js, and scrub-check catch regressions before you present."]]}, {"id": "controls", "kind": "thanks", "title": "Controls and Portable Sharing", "steps": 1, "notes": [["▸ Closing keyboard ledger and sharing box appear.", "All controls work from the keyboard.", "Use arrows to pace, O for overview, N for notes, and B for blackout.", "Clone the repo and try your first talk today."]]}]}</script>
+<script>
+/* Deck player: fixed 1920x1080 stage, 1-based steps, per-step reveals and clips, notes window,
+   overview, deep links (#slide.step) and a stepping hook for screenshots (?export=1, window.deck).
+   Plain script, no dependencies, works from file://. */
+(() => {
+  "use strict";
+
+  const root = document.documentElement;
+  const params = new URLSearchParams(location.search);
+  const EXPORT = params.has("export");
+  if (EXPORT) root.classList.add("is-export");
+
+  const DATA = JSON.parse(document.getElementById("deck-data").textContent);
+  const slides = Array.from(document.querySelectorAll("#deck > .slide"));
+  const steps = slides.map((s) => Math.max(1, parseInt(s.dataset.steps, 10) || 1));
+  const info = slides.map((s, i) => DATA.slides[i] || { id: s.id, title: s.id, steps: steps[i], notes: [] });
+  const W = 1920, H = 1080;
+
+  let cur = { i: -1, s: 1 };
+  let nav = 0;               // navigation token; stale clip callbacks check it
+  let settle = Promise.resolve();
+
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+  /* ---------- stage scale ---------- */
+  function fit() {
+    const k = Math.min(window.innerWidth / W, window.innerHeight / H);
+    root.style.setProperty("--scale", String(k));
+  }
+  window.addEventListener("resize", fit);
+  fit();
+
+  /* ---------- reveal helpers ---------- */
+  const listAt = (v) => String(v).split(/[\s,]+/).filter(Boolean).map(Number);
+
+  function applyStep(sec, s) {
+    sec.dataset.at = String(s);
+    const past = [];
+    for (let k = 1; k <= s; k++) past.push(k);
+    sec.dataset.past = past.join(" ");
+    sec.toggleAttribute("data-final", s >= (parseInt(sec.dataset.steps, 10) || 1));
+    sec.querySelectorAll("[data-in]").forEach((el) => el.classList.toggle("is-in", s >= +el.dataset.in));
+    sec.querySelectorAll("[data-out]").forEach((el) => el.classList.toggle("is-out", s >= +el.dataset.out));
+    sec.querySelectorAll("[data-only]").forEach((el) => el.classList.toggle("is-now", listAt(el.dataset.only).includes(s)));
+    // footer citations use their own attribute so figure CSS can never reach them
+    sec.querySelectorAll(".foot-cite [data-cite-steps]").forEach((el) => el.classList.toggle("is-current", listAt(el.dataset.citeSteps).includes(s)));
+  }
+
+  /* ---------- arrow draw-on ----------
+     Arrow strokes (.sketch-path, .link, [data-draw]) draw along their path when a forward step reveals
+     them. Multi-subpath arrows without markers split into one element per subpath so shafts draw first
+     and heads follow. Back, jump, overview and export arrivals show arrows complete and still. */
+  const DRAW_SEL = "svg .sketch-path, svg .link, svg [data-draw], svg [data-pop]";
+  const DRAW_BASE = 180, DRAW_HEAD = 110;
+  const isHead = (el) => {
+    const n = ((el.getAttribute("d") || el.getAttribute("points") || "").match(/-?\d*\.?\d+/g) || []).length / 2;
+    return n <= 3 && el.getTotalLength() < 70;
+  };
+  function prepDraw() {
+    document.querySelectorAll(DRAW_SEL).forEach((el) => {
+      if (el.closest("[data-no-draw]") || el.dataset.drawSplit || el.hasAttribute("data-pop")) return;
+      if (!el.getClientRects().length) return;   // display:none fallbacks never animate, so never tag them
+      const cs = getComputedStyle(el);
+      if (cs.strokeDasharray !== "none" || cs.stroke === "none") return;
+      const d = el.tagName === "path" ? el.getAttribute("d") : null;
+      const subs = d ? d.match(/[Mm][^Mm]*/g) || [] : [];
+      const marked = (cs.markerEnd && cs.markerEnd !== "none") || (cs.markerStart && cs.markerStart !== "none");
+      if (subs.length > 1 && !marked && !/m/.test(d)) {
+        subs.forEach((sp) => {
+          const c = el.cloneNode(false);
+          c.setAttribute("d", sp.trim());
+          c.dataset.drawSplit = "1";
+          el.parentNode.insertBefore(c, el);
+        });
+        el.remove();
+      }
+    });
+    document.querySelectorAll("#deck > .slide svg").forEach((svg) => {
+      const items = Array.from(svg.querySelectorAll(DRAW_SEL)).filter((el) => {
+        if (el.closest("[data-no-draw]") || !el.getClientRects().length) return false;
+        if (el.hasAttribute("data-pop")) return true;
+        const cs = getComputedStyle(el);
+        return cs.strokeDasharray === "none" && cs.stroke !== "none";
+      });
+      if (!items.length) return;
+      const k = Math.hypot(svg.getScreenCTM()?.a || 1, svg.getScreenCTM()?.b || 0) / (parseFloat(root.style.getPropertyValue("--scale")) || 1);
+      let lastStart = null, lastDur = 0, lastEnd = DRAW_BASE;
+      items.forEach((el) => {
+        const len = el.getTotalLength() * k;
+        let delay, dur;
+        const pop = el.hasAttribute("data-pop");
+        if ((pop || isHead(el)) && lastStart !== null) {
+          delay = lastEnd; dur = pop ? 180 : DRAW_HEAD;
+          el.classList.add(pop ? "draw-pop" : "draw-head");
+        }
+        else {
+          dur = Math.round(clamp(260 + 0.75 * len, 300, 760));
+          delay = lastStart === null ? DRAW_BASE : Math.round(lastStart + 0.55 * lastDur);
+          lastStart = delay; lastDur = dur;
+        }
+        lastEnd = Math.max(lastEnd, delay + dur);
+        el.setAttribute("pathLength", "1");
+        el.classList.add("draw");
+        el.style.setProperty("--draw-delay", delay + "ms");
+        el.style.setProperty("--draw-dur", dur + "ms");
+      });
+    });
+  }
+  function shownIn(el, sec) {
+    for (let e = el; e && e !== sec; e = e.parentElement) {
+      if (e.hasAttribute("data-in") && !e.classList.contains("is-in")) return false;
+      if (e.hasAttribute("data-out") && e.classList.contains("is-out")) return false;
+      if (e.hasAttribute("data-only") && !e.classList.contains("is-now")) return false;
+    }
+    return true;
+  }
+  function syncDraw(sec, animate) {
+    sec.querySelectorAll(".draw").forEach((el) => {
+      if (!shownIn(el, sec)) { el.classList.remove("is-drawn", "is-drawing"); return; }
+      if (el.classList.contains("is-drawn") || el.classList.contains("is-drawing")) return;
+      if (!animate) { el.classList.add("is-drawn"); return; }
+      el.classList.add("is-drawing");
+      el.addEventListener("animationend", () => {
+        el.classList.remove("is-drawing");
+        el.classList.add("is-drawn");
+      }, { once: true });
+    });
+  }
+  function resetDraw(sec) { sec.querySelectorAll(".draw").forEach((el) => el.classList.remove("is-drawn", "is-drawing")); }
+
+  /* ---------- clips ---------- */
+  const clipsOf = (sec) => Array.from(sec.querySelectorAll("video.clip[data-clip]"));
+
+  function clipFor(sec, s) {
+    let best = null;
+    for (const v of clipsOf(sec)) {
+      const k = +v.dataset.clip;
+      if (k <= s && (!best || k > +best.dataset.clip)) best = v;
+    }
+    return best;
+  }
+
+  function whenMeta(v) {
+    if (v.readyState >= 1) return Promise.resolve(true);
+    return new Promise((res) => {
+      const done = (ok) => { v.removeEventListener("loadedmetadata", onOk); v.removeEventListener("error", onErr, true); res(ok); };
+      const onOk = () => done(true), onErr = () => done(false);
+      v.addEventListener("loadedmetadata", onOk);
+      v.addEventListener("error", onErr, true);
+      if (v.preload === "none") v.preload = "auto";
+      setTimeout(() => done(v.readyState >= 1), 6000);
+    });
+  }
+
+  const FRAME = 1 / 60;
+  const posterFor = (sec, v) => (v ? sec.querySelector(`img.clip-poster[data-poster-for="${v.dataset.clip}"]`) : null);
+  const atEnd = (v) => isFinite(v.duration) && v.readyState >= 2 && !v.seeking && v.currentTime >= v.duration - FRAME - 0.01;
+
+  // Seek to the last frame (duration - 0.5/60). Resolves true once the video really shows it; false if
+  // the media cannot seek (e.g. a server without Range requests), in which case the poster stays.
+  function seekEnd(v) {
+    v.pause();
+    return whenMeta(v).then((ok) => new Promise((res) => {
+      if (!ok || !isFinite(v.duration)) return res(false);
+      if (atEnd(v)) return res(true);
+      const t = Math.max(0, v.duration - FRAME / 2);  // the middle of the last frame, not its edge
+      let timer = null;
+      const done = () => { clearTimeout(timer); v.removeEventListener("seeked", done); res(atEnd(v)); };
+      timer = setTimeout(done, 3000);
+      v.addEventListener("seeked", done);
+      try { v.currentTime = t; } catch (e) { done(); }
+    }));
+  }
+
+  // Show one clip layer: the video itself, or its last-frame poster image.
+  function showOnly(sec, v, usePoster) {
+    const p = usePoster ? posterFor(sec, v) : null;
+    const on = p || v;
+    sec.querySelectorAll("video.clip[data-clip], img.clip-poster").forEach((c) => c.classList.toggle("is-shown", c === on));
+  }
+
+  function syncClips(sec, s, forward, token) {
+    const clips = clipsOf(sec);
+    if (!clips.length) return Promise.resolve();
+    const v = clipFor(sec, s);
+    clips.forEach((c) => { if (c !== v) c.pause(); });
+    if (!v) { showOnly(sec, null); return Promise.resolve(); }
+    if (forward && +v.dataset.clip === s && !EXPORT) {
+      // Play from the start. Keep whatever is showing until the first frame is up, so the
+      // last-frame poster never flashes.
+      let shown = false;
+      const show = () => { if (!shown && token === nav) { shown = true; showOnly(sec, v); } };
+      v.pause();
+      try { v.currentTime = 0; } catch (e) { /* metadata not loaded yet */ }
+      v.addEventListener("playing", show, { once: true });
+      setTimeout(show, 450);
+      const p = v.play();
+      if (p && p.catch) p.catch(() => { show(); seekEnd(v); delete sec.dataset.playing; });
+      return new Promise((res) => {
+        const end = () => { if (token === nav) delete sec.dataset.playing; res(); };
+        v.addEventListener("ended", end, { once: true });
+        setTimeout(end, 12000);
+      });
+    }
+    // Any other arrival (back, jump, deep link, overview, export): the last frame, never frame 0.
+    if (atEnd(v)) { showOnly(sec, v); return Promise.resolve(); }
+    showOnly(sec, v, true);                       // the poster holds the last frame meanwhile
+    return seekEnd(v).then((landed) => { if (landed && token === nav) showOnly(sec, v); });
+  }
+
+  function pauseAll(sec) { clipsOf(sec).forEach((c) => c.pause()); }
+
+  /* ---------- navigation ---------- */
+  function go(i, s, how) {
+    i = clamp(i | 0, 0, slides.length - 1);
+    s = clamp(s | 0, 1, steps[i]);
+    const token = ++nav;
+    const sec = slides[i];
+    if (cur.i !== i) {
+      if (cur.i >= 0) {
+        const old = slides[cur.i];
+        old.classList.remove("is-active");
+        old.setAttribute("aria-hidden", "true");
+        pauseAll(old);
+        resetDraw(old);
+      }
+      sec.classList.add("is-active");
+      sec.removeAttribute("aria-hidden");
+    }
+    slides.forEach((x) => { if (x !== sec) delete x.dataset.playing; });
+    const v = clipFor(sec, s);
+    if (how === "next" && !EXPORT && v && +v.dataset.clip === s) sec.dataset.playing = String(s);
+    else delete sec.dataset.playing;
+    applyStep(sec, s);
+    syncDraw(sec, how === "next" && !EXPORT);
+    cur = { i, s };
+    settle = syncClips(sec, s, how === "next", token);
+    syncHash();
+    renderNotes();
+    return settle;
+  }
+
+  function next() {
+    if (cur.s < steps[cur.i]) go(cur.i, cur.s + 1, "next");
+    else if (cur.i < slides.length - 1) go(cur.i + 1, 1, "next");
+  }
+
+  function prev() {
+    if (cur.s > 1) go(cur.i, cur.s - 1, "back");
+    else if (cur.i > 0) go(cur.i - 1, steps[cur.i - 1], "back");
+  }
+
+  /* ---------- hash: #<slide>.<step>, 1-based; #<id>.<step> also accepted ---------- */
+  function parseHash() {
+    const h = decodeURIComponent(location.hash.slice(1));
+    if (!h) return null;
+    const m = h.match(/^(.+?)(?:\.(\d+))?$/);
+    if (!m) return null;
+    let i = /^\d+$/.test(m[1]) ? +m[1] - 1 : slides.findIndex((s) => s.id === m[1]);
+    if (i < 0 || isNaN(i)) return null;
+    return { i, s: m[2] ? +m[2] : 1 };
+  }
+
+  function syncHash() {
+    const h = `#${cur.i + 1}.${cur.s}`;
+    if (location.hash !== h) history.replaceState(null, "", h);
+  }
+
+  window.addEventListener("hashchange", () => {
+    const t = parseHash();
+    if (t && (t.i !== cur.i || t.s !== cur.s)) go(t.i, t.s, "jump");
+  });
+
+  /* ---------- overview (Esc) ---------- */
+  let overview = false, ovSel = 0;
+
+  function layoutOverview() {
+    const n = slides.length;
+    const cols = Math.ceil(Math.sqrt((n * W) / H * 0.9));
+    const rows = Math.ceil(n / cols);
+    const gap = 20, pad = 64;
+    const tw = Math.min((W - 2 * pad - (cols - 1) * gap) / cols, ((H - 2 * pad - (rows - 1) * gap) / rows) * (W / H));
+    const th = tw * (H / W);
+    const x0 = (W - (cols * tw + (cols - 1) * gap)) / 2;
+    const y0 = (H - (rows * th + (rows - 1) * gap)) / 2;
+    root.style.setProperty("--ov-k", String(tw / W));
+    slides.forEach((sec, i) => {
+      sec.style.setProperty("--x", `${x0 + (i % cols) * (tw + gap)}px`);
+      sec.style.setProperty("--y", `${y0 + Math.floor(i / cols) * (th + gap)}px`);
+    });
+  }
+
+  function openOverview() {
+    overview = true;
+    root.classList.add("is-overview");
+    layoutOverview();
+    slides.forEach((sec, i) => {
+      applyStep(sec, steps[i]);
+      pauseAll(sec);
+      showOnly(sec, clipFor(sec, steps[i]), true);
+      sec.setAttribute("aria-hidden", "false");
+    });
+    pickOverview(cur.i);
+  }
+
+  // Leave the grid and land on slide i, step s (default: where we were).
+  function closeOverview(i, s) {
+    const target = i === undefined ? cur : { i, s: s || 1 };
+    overview = false;
+    root.classList.remove("is-overview");
+    slides.forEach((sec) => {
+      sec.classList.remove("is-picked", "is-active");
+      sec.style.removeProperty("--x");
+      sec.style.removeProperty("--y");
+      sec.setAttribute("aria-hidden", "true");
+    });
+    cur = { i: -1, s: 1 };
+    go(target.i, target.s, "jump");
+  }
+
+  function pickOverview(i) {
+    ovSel = clamp(i, 0, slides.length - 1);
+    slides.forEach((sec, k) => sec.classList.toggle("is-picked", k === ovSel));
+  }
+
+  slides.forEach((sec, i) => {
+    sec.addEventListener("click", () => { if (overview) closeOverview(i, 1); });
+  });
+
+  /* ---------- notes window (S / N) ---------- */
+  let notesWin = null, t0 = null, tick = null;
+
+  // the deck's own IBM Plex Sans @font-face rules (relative URLs in the folder form, data URIs in the single file)
+  function fontFaces() {
+    const out = [];
+    for (const sheet of Array.from(document.styleSheets)) {
+      let rules = [];
+      try { rules = Array.from(sheet.cssRules); } catch (e) { continue; }
+      rules.forEach((r) => { if (r.type === CSSRule.FONT_FACE_RULE && /IBM Plex Sans/.test(r.cssText) && !/italic/.test(r.cssText)) out.push(r.cssText); });
+    }
+    return out.join("\n");
+  }
+
+  const NOTES_CSS = `
+  :root { color-scheme: dark; --bg:#050019; --panel:#0E0A26; --ink:#F2F4F8; --dim:#A9A6BE; --blue:#1684FF; --line:#26213F; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--ink);
+    font-family: 'IBM Plex Sans', system-ui, sans-serif; }
+  body { display:grid; grid-template-rows:auto 1fr auto; height:100vh; }
+  header { display:flex; align-items:baseline; gap:24px; padding:18px 28px; border-bottom:1px solid var(--line); }
+  .pos { font-weight:600; font-size:22px; font-variant-numeric:tabular-nums; }
+  .ttl { font-size:22px; color:var(--dim); flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .time { font-size:34px; font-weight:600; font-variant-numeric:tabular-nums; cursor:pointer; }
+  .time small { font-size:16px; color:var(--dim); font-weight:500; margin-left:8px; }
+  .dots { display:flex; gap:8px; margin-top:16px; }
+  .dots i { width:28px; height:6px; border-radius:3px; background:var(--line); }
+  .dots i.on { background:var(--blue); }
+  main { overflow:auto; padding:8px 28px 24px; }
+  .now { font-size:30px; line-height:1.4; max-width:62ch; margin:16px 0 0; padding:0 0 0 1.1em; }
+  .now li { margin:0 0 .55em; }
+  .now li.cue, .next li.cue { list-style:none; margin-left:-1.1em; color:var(--blue); font-weight:600; }
+  .now li.cue { margin-bottom:.8em; }
+  footer { border-top:1px solid var(--line); padding:16px 28px 22px; background:var(--panel); }
+  .next-h { font-size:15px; letter-spacing:.12em; text-transform:uppercase; color:var(--dim); margin:0 0 8px; }
+  .next { font-size:20px; line-height:1.45; color:var(--dim); margin:0; padding:0 0 0 1.1em; max-height:5.8em; overflow:hidden; }
+  .next li.cue { color:var(--dim); }
+  .keys { font-size:14px; color:var(--dim); margin-top:10px; }
+  ::selection { background:var(--blue); color:#fff; }`;
+
+  function fmt(ms) {
+    const t = Math.max(0, Math.floor(ms / 1000));
+    const m = Math.floor(t / 60), s = t % 60;
+    return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+  }
+
+  function openNotes() {
+    if (notesWin && !notesWin.closed) { notesWin.focus(); return; }
+    notesWin = window.open("", "deck-notes", "width=1100,height=760");
+    if (!notesWin) return;
+    const d = notesWin.document;
+    d.open();
+    d.write(`<!doctype html><html lang="en"><head><meta charset="utf-8"><base href="${location.href.replace(/[#?].*$/, "")}">
+<title>Notes · ${esc(DATA.title || "")}</title><style>${fontFaces()}${NOTES_CSS}</style></head><body>
+<header><span class="pos" id="pos"></span><span class="ttl" id="ttl"></span>
+<span class="time" id="time" title="Click to reset">00:00<small id="clock"></small></span></header>
+<main><div class="dots" id="dots"></div><ul class="now" id="now"></ul></main>
+<footer><p class="next-h" id="next-h">Next</p><ul class="next" id="next"></ul>
+<div class="keys">Right / Space next · Left back · Esc overview · F fullscreen (deck window)</div></footer></body></html>`);
+    d.close();
+    d.addEventListener("keydown", onKey);
+    d.getElementById("time").addEventListener("click", () => { t0 = Date.now(); renderTime(); });
+    t0 = Date.now();
+    clearInterval(tick);
+    tick = setInterval(renderTime, 500);
+    renderNotes();
+  }
+
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  }
+
+  function renderTime() {
+    if (!notesWin || notesWin.closed) { clearInterval(tick); return; }
+    const d = notesWin.document;
+    const el = d.getElementById("time");
+    if (!el) return;
+    const now = new Date();
+    el.firstChild.nodeValue = fmt(Date.now() - t0);
+    d.getElementById("clock").textContent = now.toTimeString().slice(0, 5);
+  }
+
+  function noteAt(i, s) {
+    const n = info[i] && info[i].notes;
+    return (n && n[s - 1]) || "";
+  }
+
+  // a step's note is a list of bullets; the first, prefixed "▸ ", is the cue (what the screen just did)
+  function renderBullets(el, note) {
+    const items = Array.isArray(note) ? note : (note ? [note] : []);
+    el.textContent = "";
+    items.forEach((b) => {
+      const li = el.ownerDocument.createElement("li");
+      const cue = /^▸\s/.test(b);
+      if (cue) li.className = "cue";
+      li.textContent = b;
+      el.appendChild(li);
+    });
+  }
+
+  function renderNotes() {
+    if (!notesWin || notesWin.closed || cur.i < 0) return;
+    const d = notesWin.document;
+    if (!d.getElementById("now")) return;
+    const { i, s } = cur;
+    d.getElementById("pos").textContent = `${i + 1} / ${slides.length} · step ${s} / ${steps[i]}`;
+    d.getElementById("ttl").textContent = info[i].title || "";
+    renderBullets(d.getElementById("now"), noteAt(i, s));
+    d.getElementById("dots").innerHTML = Array.from({ length: steps[i] }, (_, k) => `<i class="${k < s ? "on" : ""}"></i>`).join("");
+    let ni = i, ns = s + 1;
+    if (ns > steps[i]) { ni = i + 1; ns = 1; }
+    if (ni < slides.length) {
+      d.getElementById("next-h").textContent = ni === i ? `Next · step ${ns}` : `Next · ${info[ni].title || ""}`;
+      renderBullets(d.getElementById("next"), noteAt(ni, ns));
+    } else {
+      d.getElementById("next-h").textContent = "End of deck";
+      renderBullets(d.getElementById("next"), []);
+    }
+    renderTime();
+  }
+
+  /* ---------- keys ---------- */
+  function fullscreen() {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (root.requestFullscreen) root.requestFullscreen().catch(() => {});
+  }
+
+  function onKey(e) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = e.key;
+    if (overview) {
+      const n = slides.length;
+      const cols = Math.ceil(Math.sqrt((n * W) / H * 0.9));
+      const moves = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: cols, ArrowUp: -cols };
+      if (k in moves) { pickOverview(ovSel + moves[k]); e.preventDefault(); return; }
+      if (k === "Enter" || k === " ") { closeOverview(ovSel, 1); e.preventDefault(); return; }
+      if (k === "Escape" || k === "o" || k === "O") { closeOverview(); e.preventDefault(); return; }
+      if (k === "Home") { pickOverview(0); e.preventDefault(); return; }
+      return;
+    }
+    switch (k) {
+      case "ArrowRight": case "ArrowDown": case " ": case "PageDown": case "Enter":
+        next(); break;
+      case "ArrowLeft": case "ArrowUp": case "PageUp": case "Backspace":
+        prev(); break;
+      case "Home": go(0, 1, "jump"); break;
+      case "End": go(slides.length - 1, steps[slides.length - 1], "jump"); break;
+      case "s": case "S": case "n": case "N": openNotes(); break;
+      case "f": case "F": fullscreen(); break;
+      case "o": case "O": case "Escape": openOverview(); break;
+      default: return;
+    }
+    e.preventDefault();
+  }
+  document.addEventListener("keydown", onKey);
+  window.addEventListener("beforeunload", () => { if (notesWin && !notesWin.closed) notesWin.close(); });
+
+  /* ---------- references: even columns by measured height ----------
+     The builder spreads the entries over the refs-* slides; here, once fonts are in, the entries are
+     re-split into 2 columns per slide as evenly as possible across all slides (contiguous, whole
+     entries, order kept). Heights are layout px (offsetHeight), unaffected by the stage scale. */
+  function layoutRefs() {
+    const lists = Array.from(document.querySelectorAll(".ref-list"));
+    if (!lists.length || lists.some((l) => l.classList.contains("ref-list--flow"))) return;
+    const items = lists.flatMap((l) => Array.from(l.children));
+    const k = lists.length * 2, m = items.length;
+    if (m < k) return;
+    const h = items.map((li) => li.offsetHeight + (parseFloat(getComputedStyle(li).marginBottom) || 0));
+    const pre = [0];
+    h.forEach((x) => pre.push(pre[pre.length - 1] + x));
+    const sum = (i, j) => pre[j] - pre[i];
+    // best[c][j]: smallest possible tallest column when the first j entries fill c columns
+    const best = [], cut = [];
+    for (let c = 0; c <= k; c++) { best.push(new Array(m + 1).fill(Infinity)); cut.push(new Array(m + 1).fill(0)); }
+    best[0][0] = 0;
+    for (let c = 1; c <= k; c++) {
+      for (let j = c; j <= m; j++) {
+        for (let i = c - 1; i < j; i++) {
+          const v = Math.max(best[c - 1][i], sum(i, j));
+          if (v < best[c][j]) { best[c][j] = v; cut[c][j] = i; }
+        }
+      }
+    }
+    const cap = lists[0].clientHeight;
+    const top = best[k][m];
+    if (top > cap) return;                        // keep the built layout rather than overflow
+    // the most even split overall (least squares of column heights), every column within capacity
+    const sq = [], cut2 = [];
+    for (let c = 0; c <= k; c++) { sq.push(new Array(m + 1).fill(Infinity)); cut2.push(new Array(m + 1).fill(0)); }
+    sq[0][0] = 0;
+    for (let c = 1; c <= k; c++) {
+      for (let j = c; j <= m; j++) {
+        for (let i = c - 1; i < j; i++) {
+          const w = sum(i, j);
+          if (w > cap || sq[c - 1][i] === Infinity) continue;
+          const v = sq[c - 1][i] + w * w;
+          if (v < sq[c][j]) { sq[c][j] = v; cut2[c][j] = i; }
+        }
+      }
+    }
+    const starts = [];
+    for (let c = k, j = m; c > 0; c--) { const i = cut2[c][j]; starts.unshift(i); j = i; }
+    lists.forEach((l, p) => {
+      l.replaceChildren(...items.slice(starts[2 * p], p + 1 < lists.length ? starts[2 * p + 2] : m));
+      l.classList.add("is-measured");
+    });
+    items.forEach((li, idx) => li.classList.toggle("ref--col-start", starts.includes(idx) && starts.indexOf(idx) % 2 === 1));
+  }
+  const refsLaid = document.fonts.ready.then(layoutRefs).catch(() => {});
+
+  /* ---------- stepping hook for screenshots ---------- */
+  function ready() {
+    const sec = slides[cur.i];
+    const imgs = Array.from(sec.querySelectorAll("img")).map((im) =>
+      im.complete ? null : new Promise((r) => { im.addEventListener("load", r, { once: true }); im.addEventListener("error", r, { once: true }); }));
+    return Promise.all([document.fonts.ready, refsLaid, settle, ...imgs.filter(Boolean)])
+      .then(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  }
+
+  // slide: a 1-based index or a slide id
+  const indexOf = (slide) => (typeof slide === "string" && !/^\d+$/.test(slide) ? slides.findIndex((x) => x.id === slide) : (slide | 0) - 1);
+
+  window.deck = {
+    slides: slides.map((x, i) => ({ id: x.id, steps: steps[i], kind: x.dataset.kind })),
+    steps: steps.slice(),
+    ids: slides.map((x) => x.id),
+    notes: info.map((x) => x.notes.slice()),
+    get current() { return { slide: cur.i + 1, id: slides[cur.i].id, step: cur.s }; },
+    go(slide, step) {
+      const i = indexOf(slide);
+      if (i < 0 || i >= slides.length) return Promise.reject(new Error(`no slide ${slide}`));
+      go(i, step || 1, "jump");
+      return ready();
+    },
+    next() { next(); return ready(); },
+    prev() { prev(); return ready(); },
+    ready,
+  };
+
+  /* ---------- hide the pointer after 2 s without movement ---------- */
+  let idle = null;
+  document.addEventListener("mousemove", () => {
+    root.classList.remove("is-idle");
+    clearTimeout(idle);
+    idle = setTimeout(() => root.classList.add("is-idle"), 2000);
+  });
+
+  /* ---------- start ---------- */
+  slides.forEach((sec) => sec.setAttribute("aria-hidden", "true"));
+  const start = parseHash() || { i: 0, s: 1 };
+  if (!EXPORT) prepDraw();
+  go(start.i, start.s, "jump");
+  root.classList.add("is-ready");
+})();
+</script>
+<script>
+/**
+ * Open Deck Engine v2 Runtime Ergonomics:
+ *   1. Press-to-Finish (capture-phase keydown snapping in-flight videos / CSS draws before advancing)
+ *   2. FLIP Q&A Lightbox (click any figure/photo/PaperBanana >=90px to zoom 94% over key-locked scrim)
+ *   3. Proportional step-granular `.cin-bar` chapter progress bar + click-to-jump
+ *   4. `fitTitles()` single-line monochrome h2 shrink-to-fit (prevents wrapping or lockup collision)
+ *   5. Living `[data-flow]` connector pulses (`pathLength="600"`, randomized negative delays)
+ *   6. Bidirectional `src-focus` citation <-> claim spotlighting (`#FFC857` halo + 0.28 dim)
+ *   7. Instant navy blackout (`B` key) & DOMContentLoaded-safe initialization
+ */
+(function () {
+  "use strict";
+
+  // 1. Capture-phase Press-to-Finish (loads ahead of navigation key handler)
+  window.addEventListener("keydown", function (ev) {
+    if (ev.target && ev.target.closest && ev.target.closest(".cin-seg")) return;
+    if (ev.key !== "ArrowRight" && ev.key !== " " && ev.key !== "PageDown") return;
+    const active = document.querySelector("section.is-active, section[aria-current='page']");
+    if (!active) return;
+    let snapped = false;
+    active.querySelectorAll("video").forEach((v) => {
+      if (!v.paused && !v.loop && Number.isFinite(v.duration) && v.duration - v.currentTime > 0.06) {
+        try { v.currentTime = Math.max(0, v.duration - 0.05); v.pause(); } catch {}
+        if (typeof v.onended === "function") v.onended();
+        snapped = true;
+      }
+    });
+    active.querySelectorAll(".is-drawing").forEach((el) => {
+      el.classList.remove("is-drawing");
+      el.classList.add("is-drawn");
+      if (typeof el.getAnimations === "function") {
+        el.getAnimations().forEach((a) => { try { a.finish(); } catch {} });
+      }
+      snapped = true;
+    });
+    if (snapped) {
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+    }
+  }, true);
+
+  // 2. FLIP Q&A Lightbox (key-locked scrim, lifts PB-2 scrim during zoom)
+  let lbOpen = null;
+  function closeLightbox() {
+    if (!lbOpen) return;
+    lbOpen.remove();
+    lbOpen = null;
+  }
+  document.addEventListener("click", function (ev) {
+    if (lbOpen) { closeLightbox(); return; }
+    const target = ev.target && ev.target.closest && ev.target.closest("img.pb-img, .specimen-card img, .photo-p1-stage, .photo-p2-window img, [data-zoom]");
+    if (!target || target.closest("footer, .top-brand, [data-nozoom]")) return;
+    const r = target.getBoundingClientRect();
+    if (Math.max(r.width, r.height) < 90) return;
+    if (!document.body) return;
+    const scrim = document.createElement("div");
+    scrim.style.cssText = "position:fixed;inset:0;z-index:9000;background:rgba(7,27,52,0.88);display:flex;align-items:center;justify-content:center;cursor:zoom-out;opacity:0;transition:opacity 240ms ease;";
+    const clone = target.cloneNode(true);
+    clone.style.cssText = "max-width:94vw;max-height:94vh;width:auto;height:auto;background:#FFFFFF;border-radius:10px;padding:16px;box-shadow:0 24px 72px rgba(0,0,0,0.45);object-fit:contain;transform:scale(0.92);transition:transform 300ms cubic-bezier(.22,.61,.36,1);";
+    scrim.appendChild(clone);
+    document.body.appendChild(scrim);
+    lbOpen = scrim;
+    requestAnimationFrame(() => { scrim.style.opacity = "1"; clone.style.transform = "scale(1)"; });
+  });
+  window.addEventListener("keydown", function (ev) {
+    if (!lbOpen) return;
+    ev.preventDefault();
+    ev.stopImmediatePropagation();
+    closeLightbox();
+  }, true);
+
+  let blackout = null;
+  window.addEventListener("keydown", function (ev) {
+    if (!blackout) return;
+    if (ev.key === "b" || ev.key === "B") {
+      if (ev.target && /INPUT|TEXTAREA/.test(ev.target.tagName)) return;
+      blackout.classList.toggle("open");
+    } else if (ev.key === "Escape" && blackout.classList.contains("open")) {
+      blackout.classList.remove("open");
+    }
+  });
+
+  function buildChapterGroups(allSlides) {
+    const groups = [];
+    allSlides.forEach((sec, idx) => {
+      if (sec.dataset.kind === "references") return;
+      const slideNum = idx + 1;
+      const steps = Math.max(1, parseInt(sec.dataset.steps || "1", 10) || 1);
+      const key = sec.dataset.chapter || sec.id || String(slideNum);
+      const footLabel = sec.querySelector(".foot-chap-name")?.textContent?.trim();
+      const fallbackLabel = sec.dataset.chapterLabel || footLabel || (sec.dataset.kind === "cover" ? "Intro" : (sec.getAttribute("aria-label") || sec.id || `Part ${key}`));
+      const last = groups[groups.length - 1];
+      if (last && last.key === key && sec.dataset.chapter) {
+        last.entries.push({ slideNum, id: sec.id, steps });
+        last.totalSteps += steps;
+        if (footLabel && last.label === last.fallbackLabel) {
+          last.label = footLabel;
+        }
+      } else {
+        groups.push({
+          key,
+          label: fallbackLabel,
+          fallbackLabel,
+          entries: [{ slideNum, id: sec.id, steps }],
+          totalSteps: steps,
+        });
+      }
+    });
+    return groups;
+  }
+
+  function initCinBar() {
+    const allSlides = Array.from(document.querySelectorAll("#deck > section.slide, section[data-steps]"));
+    if (!allSlides.length) return;
+    const groups = buildChapterGroups(allSlides);
+    if (!groups.length) return;
+
+    const mountHost = document.getElementById("stage") || document.body;
+    if (!mountHost) return;
+    let bar = mountHost.querySelector("nav.cin-bar");
+    if (!bar) {
+      bar = document.createElement("nav");
+      bar.className = "cin-bar";
+      bar.setAttribute("aria-label", "Deck progress");
+      mountHost.appendChild(bar);
+    } else {
+      bar.textContent = "";
+    }
+
+    const segRecords = groups.map((g) => {
+      const seg = document.createElement("div");
+      seg.className = "cin-seg";
+      seg.setAttribute("role", "button");
+      seg.setAttribute("tabindex", "0");
+      seg.style.flex = String(Math.max(1, g.totalSteps));
+      seg.dataset.chapter = g.key;
+      seg.dataset.totalSteps = String(g.totalSteps);
+      seg.dataset.startSlide = String(g.entries[0].slideNum);
+
+      const lab = document.createElement("span");
+      lab.className = "cin-lab";
+      lab.textContent = g.label;
+
+      const line = document.createElement("div");
+      line.className = "cin-line";
+      const fill = document.createElement("div");
+      fill.className = "cin-fill";
+      line.appendChild(fill);
+
+      seg.appendChild(lab);
+      seg.appendChild(line);
+      bar.appendChild(seg);
+
+      const navigateToOffset = (offsetSteps) => {
+        let rem = Math.min(Math.max(0, offsetSteps), g.totalSteps - 1);
+        let target = g.entries[0];
+        let targetStep = 1;
+        for (const ent of g.entries) {
+          if (rem < ent.steps) {
+            target = ent;
+            targetStep = rem + 1;
+            break;
+          }
+          rem -= ent.steps;
+        }
+        if (window.deck && typeof window.deck.go === "function") {
+          Promise.resolve(window.deck.go(target.slideNum, targetStep)).finally(updateCinBar);
+        } else {
+          location.hash = `#${target.slideNum}.${targetStep}`;
+        }
+      };
+
+      seg.addEventListener("click", (ev) => {
+        const rect = seg.getBoundingClientRect();
+        const rel = rect.width > 0 ? Math.min(0.9999, Math.max(0, (ev.clientX - rect.left) / rect.width)) : 0;
+        navigateToOffset(Math.floor(rel * g.totalSteps));
+      });
+      seg.addEventListener("keydown", (ev) => {
+        if (ev.key === "Enter" || ev.key === " ") {
+          ev.preventDefault();
+          ev.stopPropagation();
+          navigateToOffset(0);
+        }
+      });
+
+      return { group: g, seg, fill };
+    });
+
+    function readCurrentPosition() {
+      if (window.deck && window.deck.current && Number.isFinite(window.deck.current.slide)) {
+        return {
+          slideNum: window.deck.current.slide,
+          step: Math.max(1, window.deck.current.step || 1),
+        };
+      }
+      const active = document.querySelector("section.is-active, section[aria-current='page']");
+      if (active) {
+        const idx = allSlides.indexOf(active);
+        return {
+          slideNum: idx >= 0 ? idx + 1 : 1,
+          step: Math.max(1, parseInt(active.dataset.at || "1", 10) || 1),
+        };
+      }
+      return { slideNum: 1, step: 1 };
+    }
+
+    function updateCinBar() {
+      const { slideNum, step } = readCurrentPosition();
+      for (const rec of segRecords) {
+        let completed = 0;
+        let isActiveGroup = false;
+        for (const ent of rec.group.entries) {
+          if (slideNum > ent.slideNum) {
+            completed += ent.steps;
+          } else if (slideNum === ent.slideNum) {
+            completed += Math.min(ent.steps, step);
+            isActiveGroup = true;
+          }
+        }
+        const frac = Math.min(1, Math.max(0, completed / Math.max(1, rec.group.totalSteps)));
+        rec.fill.style.transform = `scaleX(${frac.toFixed(4)})`;
+        rec.seg.classList.toggle("is-active", isActiveGroup);
+      }
+    }
+
+    updateCinBar();
+    window.addEventListener("hashchange", updateCinBar);
+    window.addEventListener("keydown", () => requestAnimationFrame(updateCinBar));
+    const deckEl = document.getElementById("deck") || document.body;
+    if (typeof MutationObserver === "function" && deckEl) {
+      const obs = new MutationObserver(() => updateCinBar());
+      obs.observe(deckEl, { attributes: true, subtree: true, attributeFilter: ["class", "data-at"] });
+    }
+  }
+
+  function initEnhancements() {
+    if (!document.getElementById("deck-blackout") && document.body) {
+      blackout = document.createElement("div");
+      blackout.id = "deck-blackout";
+      document.body.appendChild(blackout);
+    } else {
+      blackout = document.getElementById("deck-blackout");
+    }
+
+    initCinBar();
+
+    document.querySelectorAll("path[data-flow-wire]").forEach((p) => {
+      if (p.dataset.flowInit) return;
+      p.dataset.flowInit = "1";
+      const twin = p.cloneNode(false);
+      twin.removeAttribute("data-flow-wire");
+      twin.setAttribute("pathLength", "600");
+      twin.classList.add("flow-pulse");
+      twin.style.animationDelay = (-Math.random() * 3.2).toFixed(2) + "s";
+      p.parentNode && p.parentNode.insertBefore(twin, p.nextSibling);
+    });
+
+    document.querySelectorAll("section[data-kind='concept'] .slide-head h2").forEach((h2) => {
+      let fs = 55;
+      while (fs > 44 && h2.scrollWidth > 1220) {
+        fs -= 1;
+        h2.style.fontSize = fs + "px";
+      }
+    });
+
+    document.addEventListener("pointerover", (ev) => {
+      const ref = ev.target && ev.target.closest && ev.target.closest("[data-src-n]");
+      if (!ref) return;
+      const n = ref.getAttribute("data-src-n");
+      const sec = ref.closest("section");
+      if (!sec) return;
+      sec.querySelectorAll(`[data-src-n="${n}"]`).forEach((el) => el.classList.add("src-hl"));
+    });
+    document.addEventListener("pointerout", (ev) => {
+      const ref = ev.target && ev.target.closest && ev.target.closest("[data-src-n]");
+      if (!ref) return;
+      const sec = ref.closest("section");
+      if (!sec) return;
+      sec.querySelectorAll(".src-hl").forEach((el) => el.classList.remove("src-hl"));
+    });
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initEnhancements);
+  else initEnhancements();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+#architecture .arch-stage {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 36px;
+}
+
+#architecture .arch-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 120px minmax(0, 1fr) 120px minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+}
+
+#architecture .arch-box {
+  min-height: 280px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+
+#architecture .arch-arrow svg {
+  width: 120px;
+  height: 48px;
+  display: block;
+}
+
+#architecture .arch-arrow path.sketch-path {
+  fill: none;
+  stroke: var(--c-focus, #210ECA);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+#architecture .arch-annotation {
+  text-align: right;
+  padding-right: 12px;
+}

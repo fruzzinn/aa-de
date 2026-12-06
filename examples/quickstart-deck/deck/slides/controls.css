@@ -1,0 +1,48 @@
+#controls .ctrl-wrap {
+  position: absolute;
+  left: 102px;
+  right: 102px;
+  top: 78px;
+  bottom: 92px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+#controls .ctrl-head {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+#controls .ctrl-bar {
+  width: 90px;
+  height: 6px;
+  background: var(--c-bad, #B0322A);
+}
+
+#controls .ctrl-title {
+  margin: 0;
+  font-size: 64px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.06;
+  color: var(--c-ink, #071B33);
+}
+
+#controls .ctrl-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.9fr);
+  gap: 48px;
+  align-items: start;
+}
+
+#controls .ctrl-share {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+#controls .ctrl-pen {
+  margin-top: 14px;
+}

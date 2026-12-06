@@ -1,0 +1,34 @@
+<div class="qs-wrap ed-grid-2">
+  <div class="qs-col" data-in="1">
+    <p class="ed-kicker">THREE COMMANDS</p>
+    <pre class="ed-code"><code># 1. Scaffold a full v2 deck
+python3 scripts/scaffold-deck.py my-talk \
+  --title "My Technical Talk"
+
+# 2. Merge notes and bundle offline HTML
+python3 my-talk/tools/merge_notes.py
+python3 my-talk/deck/build.py --export --strict
+
+# 3. Export 1920x1080 PDF + run quality gate
+node my-talk/deck/export_pdf.js \
+  my-talk/build/export-test/deck.html my-talk/dist/deck.pdf
+python3 my-talk/tools/verify.py --no-build --skip-browser</code></pre>
+  </div>
+
+  <div class="qs-col" data-in="2">
+    <p class="ed-kicker">GENERATED ARTIFACTS</p>
+    <div class="ed-panel ed-panel--focus">
+      <h3 class="ed-h3">my-talk/dist/deck.html</h3>
+      <p class="ed-p">Self-contained HTML bundle with inlined CSS, player runtime, notes, and local assets.</p>
+    </div>
+    <div class="ed-panel ed-panel--good qs-gap">
+      <h3 class="ed-h3">my-talk/dist/deck.pdf</h3>
+      <p class="ed-p">Exact 1920x1080 lossless pages ready for archival sharing and conference upload.</p>
+    </div>
+    <div class="qs-hand">
+      <span class="hand-v2 hand-v2--good">opens straight from file:// with zero server</span>
+    </div>
+  </div>
+</div>
+
+<p class="ed-verdict">Scaffold, bundle, and verify a complete 1920x1080 deck in under a minute.</p>

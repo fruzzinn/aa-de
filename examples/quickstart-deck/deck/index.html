@@ -1,0 +1,624 @@
+<!doctype html>
+<html lang="en" data-brand-mode="editorial-light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="deck-source-sha256" content="b38be6a36daf0b5f21b606246ea93c8a6ca0cfd6ddd760a76358dcfbdc804949">
+<title>Open Deck Engine | Editorial HTML and PDF Presentations</title>
+<link rel="stylesheet" href="deck.css">
+<link rel="stylesheet" href="deck-v2-base.css">
+<link rel="stylesheet" href="photo-modes.css">
+<style id="tokens">
+:root {
+  --font-display: "Instrument Serif", Georgia, serif;
+  --font-text: "IBM Plex Sans", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --font-hand: "Caveat", cursive;
+  --stage-w: 1920px;
+  --stage-h: 1080px;
+  --stage-margin-x: 102px;
+  --fs-l: 55px;
+  --fs-m: 30px;
+  --fs-s: 24px;
+  --c-paper: #FFFFFF;
+  --c-ink: #071B33;
+  --c-ink-2: #233C57;
+  --c-muted: #566D85;
+  --c-focus: #210ECA;
+  --c-focus-tint: #E9ECFF;
+  --c-good: #0E6A61;
+  --c-bad: #B0322A;
+  --c-gold: #8A6410;
+}
+</style>
+<style id="slide-css">
+#cover .cover-wrap {
+  position: absolute;
+  left: 102px;
+  right: 102px;
+  top: 168px;
+  bottom: 120px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 24px;
+}
+
+#cover .cover-bar {
+  width: 90px;
+  height: 6px;
+  background: var(--c-bad, #B0322A);
+}
+
+#cover .cover-eyebrow {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--c-muted, #566D85);
+}
+
+#cover .cover-title {
+  margin: 0;
+  font-size: 92px;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.02;
+  color: var(--c-ink, #071B33);
+}
+
+#cover .cover-sub {
+  margin: 0;
+  max-width: 1180px;
+  font-size: 32px;
+  line-height: 1.42;
+  color: var(--c-ink-2, #233C57);
+}
+
+#cover .cover-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 12px;
+}
+
+#cover .cover-note {
+  margin-top: 22px;
+}
+
+#architecture .arch-stage {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 36px;
+}
+
+#architecture .arch-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 120px minmax(0, 1fr) 120px minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+}
+
+#architecture .arch-box {
+  min-height: 280px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+
+#architecture .arch-arrow svg {
+  width: 120px;
+  height: 48px;
+  display: block;
+}
+
+#architecture .arch-arrow path.sketch-path {
+  fill: none;
+  stroke: var(--c-focus, #210ECA);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+#architecture .arch-annotation {
+  text-align: right;
+  padding-right: 12px;
+}
+
+#prerequisites .prereq-wrap {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 44px;
+}
+
+#prerequisites .prereq-note {
+  max-width: 1360px;
+}
+
+#quickstart .qs-wrap {
+  flex: 1 1 auto;
+  align-items: center;
+}
+
+#quickstart .qs-col {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+#quickstart .qs-gap {
+  margin-top: 8px;
+}
+
+#quickstart .qs-hand {
+  margin-top: 12px;
+}
+
+#grammar .gram-wrap {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 36px;
+}
+
+#grammar .gram-channels {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 28px;
+}
+
+#grammar .gram-bottom {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) 96px minmax(0, 1fr);
+  align-items: center;
+  gap: 20px;
+}
+
+#grammar .gram-arrow svg {
+  width: 96px;
+  height: 48px;
+  display: block;
+}
+
+#grammar .gram-arrow path.sketch-path {
+  fill: none;
+  stroke: var(--c-good, #0E6A61);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+#agents .agents-wrap {
+  flex: 1 1 auto;
+  align-items: center;
+}
+
+#agents .agents-right {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+#controls .ctrl-wrap {
+  position: absolute;
+  left: 102px;
+  right: 102px;
+  top: 78px;
+  bottom: 92px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+#controls .ctrl-head {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+#controls .ctrl-bar {
+  width: 90px;
+  height: 6px;
+  background: var(--c-bad, #B0322A);
+}
+
+#controls .ctrl-title {
+  margin: 0;
+  font-size: 64px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.06;
+  color: var(--c-ink, #071B33);
+}
+
+#controls .ctrl-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.9fr);
+  gap: 48px;
+  align-items: start;
+}
+
+#controls .ctrl-share {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+#controls .ctrl-pen {
+  margin-top: 14px;
+}
+</style>
+</head>
+<body>
+<svg class="defs" aria-hidden="true" focusable="false"><defs>
+  <marker id="arrow-ink" viewBox="0 0 24 24" refX="20" refY="12" markerWidth="24" markerHeight="24" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M6 4 L20 12 L6 20" class="arrow-ink"/></marker>
+  <marker id="arrow-blue" viewBox="0 0 24 24" refX="20" refY="12" markerWidth="24" markerHeight="24" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M6 4 L20 12 L6 20" class="arrow-blue"/></marker>
+  <marker id="arrow-purple" viewBox="0 0 24 24" refX="20" refY="12" markerWidth="24" markerHeight="24" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M6 4 L20 12 L6 20" class="arrow-purple"/></marker>
+  <marker id="arrow-teal" viewBox="0 0 24 24" refX="20" refY="12" markerWidth="24" markerHeight="24" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M6 4 L20 12 L6 20" class="arrow-teal"/></marker>
+</defs></svg>
+<div id="stage">
+<main id="deck">
+<section class="slide" id="cover" data-kind="cover" data-chapter="1" data-steps="1" aria-label="Open Deck Engine">
+<div class="stage-body">
+<div class="cover-wrap">
+  <div class="cover-bar"></div>
+  <p class="cover-eyebrow">OPEN-SOURCE PRESENTATION ENGINE</p>
+  <h1 class="cover-title">Open Deck Engine</h1>
+  <p class="cover-sub">Editorial 1920x1080 HTML and PDF presentations built with an 18-module runtime, lean craft rules, and deterministic quality checks.</p>
+  <div class="cover-tags">
+    <span class="ed-tag ed-tag--focus">18-Module v2 Runtime</span>
+    <span class="ed-tag ed-tag--good">Single-File HTML + 16:9 PDF</span>
+    <span class="ed-tag">Deterministic QA Gates</span>
+    <span class="ed-tag">MIT License</span>
+  </div>
+  <div class="cover-note">
+    <span class="hand-v2">plain html, yaml, svg, and zero runtime cdn calls</span>
+  </div>
+</div>
+</div>
+<footer class="foot footer">
+  <span class="foot-who"><span class="foot-mark" aria-hidden="true"></span>Open Deck Engine<span class="foot-sep">·</span>v2 Quickstart</span>
+  
+  <span class="foot-cite"></span>
+  <span class="foot-page">01 / 07</span>
+</footer>
+</section>
+
+<section class="slide" id="architecture" data-kind="concept" data-chapter="1" data-steps="3" aria-label="How the v2 Engine Builds">
+<header class="head">
+  <h2 class="title">How the v2 Engine Builds</h2>
+</header>
+<div class="top-tag" aria-hidden="true">v2.0</div>
+<div class="figure">
+<div class="arch-stage">
+  <div class="arch-row">
+    <div class="ed-panel arch-box" data-in="1">
+      <p class="ed-kicker">01 / AUTHOR</p>
+      <h3 class="ed-h3">Plain Spec + Slides</h3>
+      <p class="ed-p">Write <code>deck/spec.yaml</code>, semantic slide HTML, scoped CSS, and YAML speaker notes.</p>
+    </div>
+
+    <div class="arch-arrow" data-in="2">
+      <svg viewBox="0 0 120 48" aria-hidden="true">
+        <path class="sketch-path" data-flow d="M 8 24 L 106 24" marker-end="url(#arrow-blue)"></path>
+      </svg>
+    </div>
+
+    <div class="ed-panel ed-panel--focus arch-box" data-in="2">
+      <p class="ed-kicker">02 / COMPILE</p>
+      <h3 class="ed-h3">18-Module v2 Engine</h3>
+      <p class="ed-p"><code>build-v2.py</code> validates tokens, scopes CSS, embeds runtime JS, and verifies layout rules.</p>
+    </div>
+
+    <div class="arch-arrow" data-in="3">
+      <svg viewBox="0 0 120 48" aria-hidden="true">
+        <path class="sketch-path" data-flow d="M 8 24 L 106 24" marker-end="url(#arrow-teal)"></path>
+      </svg>
+    </div>
+
+    <div class="ed-panel ed-panel--good arch-box" data-in="3">
+      <p class="ed-kicker">03 / DELIVER</p>
+      <h3 class="ed-h3">HTML + 16:9 PDF</h3>
+      <p class="ed-p">Emit a self-contained <code>deck.html</code> and lossless <code>1920x1080</code> pages via <code>export_pdf.js</code>.</p>
+    </div>
+  </div>
+
+  <div class="arch-annotation" data-in="3">
+    <span class="hand-v2">all assets inline cleanly for offline projection</span>
+  </div>
+</div>
+
+<p class="ed-verdict">One declarative spec compiles into an interactive offline deck and lossless 16:9 PDF.</p>
+</div>
+<footer class="foot footer">
+  <span class="foot-who"><span class="foot-mark" aria-hidden="true"></span>Open Deck Engine<span class="foot-sep">·</span>v2 Quickstart</span>
+  <span class="foot-chap"><span class="foot-chap-tag">CHAPTER</span><span class="foot-chap-name">Engine</span><span class="foot-chap-pos">1 / 2</span></span>
+  <span class="foot-cite"></span>
+  <span class="foot-page">02 / 07</span>
+</footer>
+</section>
+
+<section class="slide" id="prerequisites" data-kind="concept" data-chapter="1" data-steps="1" aria-label="Three Setup Tiers">
+<header class="head">
+  <h2 class="title">Three Setup Tiers</h2>
+</header>
+<div class="top-tag" aria-hidden="true">v2.0</div>
+<div class="figure">
+<div class="prereq-wrap">
+  <table class="ledger ed-ledger-lg">
+    <thead>
+      <tr>
+        <th>Tier</th>
+        <th>Capabilities Unlocked</th>
+        <th>Required Tools</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="col-hero">Tier 1: Core</td>
+        <td>Scaffold, author, verify static rules, and bundle single-file HTML</td>
+        <td>Python &ge; 3.10 (PyYAML), Node.js &ge; 20, modern browser</td>
+      </tr>
+      <tr>
+        <td>Tier 2: PDF &amp; QA</td>
+        <td>Lossless 1920x1080 PDF export, SVG arrow checks, full-res step shots</td>
+        <td>Chromium or Playwright (<code>npx playwright install chromium</code>)</td>
+      </tr>
+      <tr>
+        <td>Tier 3: Media Studio</td>
+        <td>Transparent Manim clips, vtracer cast SVGs, P1 to P4 photo modes</td>
+        <td>Manim CE &ge; 0.22.1, ffmpeg (VP9), vtracer, svgo, roughjs, Pillow</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="ed-parchment prereq-note">
+    <p class="ed-p"><strong>Install only what your talk uses:</strong> Tier 1 runs locally and in minimal CI containers with zero browser or GPU dependencies.</p>
+  </div>
+</div>
+
+<p class="ed-verdict">Start presenting with Python and Node alone; add Chromium and studio tools on demand.</p>
+</div>
+<footer class="foot footer">
+  <span class="foot-who"><span class="foot-mark" aria-hidden="true"></span>Open Deck Engine<span class="foot-sep">·</span>v2 Quickstart</span>
+  <span class="foot-chap"><span class="foot-chap-tag">CHAPTER</span><span class="foot-chap-name">Engine</span><span class="foot-chap-pos">2 / 2</span></span>
+  <span class="foot-cite"></span>
+  <span class="foot-page">03 / 07</span>
+</footer>
+</section>
+
+<section class="slide" id="quickstart" data-kind="concept" data-chapter="2" data-steps="2" aria-label="Sixty-Second Quickstart">
+<header class="head">
+  <h2 class="title">Sixty-Second Quickstart</h2>
+</header>
+<div class="top-tag" aria-hidden="true">v2.0</div>
+<div class="figure">
+<div class="qs-wrap ed-grid-2">
+  <div class="qs-col" data-in="1">
+    <p class="ed-kicker">THREE COMMANDS</p>
+    <pre class="ed-code"><code># 1. Scaffold a full v2 deck
+python3 scripts/scaffold-deck.py my-talk \
+  --title "My Technical Talk"
+
+# 2. Merge notes and bundle offline HTML
+python3 my-talk/tools/merge_notes.py
+python3 my-talk/deck/build.py --export --strict
+
+# 3. Export 1920x1080 PDF + run quality gate
+node my-talk/deck/export_pdf.js \
+  my-talk/build/export-test/deck.html my-talk/dist/deck.pdf
+python3 my-talk/tools/verify.py --no-build --skip-browser</code></pre>
+  </div>
+
+  <div class="qs-col" data-in="2">
+    <p class="ed-kicker">GENERATED ARTIFACTS</p>
+    <div class="ed-panel ed-panel--focus">
+      <h3 class="ed-h3">my-talk/dist/deck.html</h3>
+      <p class="ed-p">Self-contained HTML bundle with inlined CSS, player runtime, notes, and local assets.</p>
+    </div>
+    <div class="ed-panel ed-panel--good qs-gap">
+      <h3 class="ed-h3">my-talk/dist/deck.pdf</h3>
+      <p class="ed-p">Exact 1920x1080 lossless pages ready for archival sharing and conference upload.</p>
+    </div>
+    <div class="qs-hand">
+      <span class="hand-v2 hand-v2--good">opens straight from file:// with zero server</span>
+    </div>
+  </div>
+</div>
+
+<p class="ed-verdict">Scaffold, bundle, and verify a complete 1920x1080 deck in under a minute.</p>
+</div>
+<footer class="foot footer">
+  <span class="foot-who"><span class="foot-mark" aria-hidden="true"></span>Open Deck Engine<span class="foot-sep">·</span>v2 Quickstart</span>
+  <span class="foot-chap"><span class="foot-chap-tag">CHAPTER</span><span class="foot-chap-name">Workflow</span><span class="foot-chap-pos">1 / 2</span></span>
+  <span class="foot-cite"></span>
+  <span class="foot-page">04 / 07</span>
+</footer>
+</section>
+
+<section class="slide" id="grammar" data-kind="concept" data-chapter="2" data-steps="3" aria-label="Editorial Grammar and Reveals">
+<header class="head">
+  <h2 class="title">Editorial Grammar and Reveals</h2>
+</header>
+<div class="top-tag" aria-hidden="true">v2.0</div>
+<div class="figure">
+<div class="gram-wrap">
+  <div class="gram-channels" data-in="1">
+    <div class="ed-panel ed-panel--focus">
+      <p class="ed-kicker">FOCUS / MECHANISM</p>
+      <h3 class="ed-h3">#210ECA Cobalt</h3>
+      <p class="ed-p">Active components, live flow pulses, and editorial margin pen.</p>
+    </div>
+    <div class="ed-panel ed-panel--good">
+      <p class="ed-kicker">SAFE / VERIFIED [■]</p>
+      <h3 class="ed-h3">#0E6A61 Teal</h3>
+      <p class="ed-p">Hero metrics, verified outputs, and booktabs hero columns.</p>
+    </div>
+    <div class="ed-panel ed-panel--bad">
+      <p class="ed-kicker">RISK / FAILURE [▲]</p>
+      <h3 class="ed-h3">#B0322A Crimson</h3>
+      <p class="ed-p">Failure markers, trust boundaries, and chapter accent bars.</p>
+    </div>
+    <div class="ed-panel ed-panel--gold">
+      <p class="ed-kicker">OPEN / TRUTH [●]</p>
+      <h3 class="ed-h3">#8A6410 Ochre</h3>
+      <p class="ed-p">Ground-truth references, open questions, and annotations.</p>
+    </div>
+  </div>
+
+  <div class="gram-bottom">
+    <div class="ed-parchment gram-def" data-in="2">
+      <p class="ed-kicker">STEP REVEALS &amp; WHITESPACE</p>
+      <p class="ed-p">Keep <strong>78% to 94%</strong> pure white space. Use <code>data-in="1..N"</code> to pace arguments without hiding content from exported handouts.</p>
+    </div>
+
+    <div class="gram-arrow" data-in="3">
+      <svg viewBox="0 0 96 48" aria-hidden="true">
+        <path class="sketch-path" d="M 6 24 L 84 24" marker-end="url(#arrow-teal)"></path>
+      </svg>
+    </div>
+
+    <div class="ed-panel ed-panel--good gram-step3" data-in="3">
+      <p class="ed-kicker">STEP 3 / RUNTIME ERGONOMICS</p>
+      <p class="ed-p">Press-to-Finish snaps draws cleanly. Click any visual to launch the 94% FLIP Lightbox.</p>
+    </div>
+  </div>
+</div>
+
+<p class="ed-verdict">Consistent 4-channel wiring and hairline whitespace keep every slide calm and legible.</p>
+</div>
+<footer class="foot footer">
+  <span class="foot-who"><span class="foot-mark" aria-hidden="true"></span>Open Deck Engine<span class="foot-sep">·</span>v2 Quickstart</span>
+  <span class="foot-chap"><span class="foot-chap-tag">CHAPTER</span><span class="foot-chap-name">Workflow</span><span class="foot-chap-pos">2 / 2</span></span>
+  <span class="foot-cite"></span>
+  <span class="foot-page">05 / 07</span>
+</footer>
+</section>
+
+<section class="slide" id="agents" data-kind="concept" data-chapter="3" data-steps="2" aria-label="Built for Coding Agents">
+<header class="head">
+  <h2 class="title">Built for Coding Agents</h2>
+</header>
+<div class="top-tag" aria-hidden="true">v2.0</div>
+<div class="figure">
+<div class="agents-wrap ed-grid-2">
+  <div class="ed-panel ed-panel--focus" data-in="1">
+    <p class="ed-kicker">MINIMAL CONTEXT + CODE ENFORCEMENT</p>
+    <h3 class="ed-h3">Routed via AGENTS.md</h3>
+    <ul class="ed-list">
+      <li><code>AGENTS.md</code> exposes exact build and verification commands</li>
+      <li><code>skills/editorial-grammar/SKILL.md</code> holds visual craft rules</li>
+      <li>Mechanical rules run as executable checks in <code>verify.py</code></li>
+      <li>Studio scripts validate photos, vectors, and manifests</li>
+      <li>Zero prompt bloat keeps coding agents focused on slides</li>
+    </ul>
+  </div>
+
+  <div class="agents-right" data-in="2">
+    <p class="ed-kicker">DETERMINISTIC VERIFICATION GATE</p>
+    <table class="ledger ed-ledger-lg">
+      <thead>
+        <tr>
+          <th>Check</th>
+          <th>Enforces</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>tools/verify.py</code></td>
+          <td>Tokens, density, steps, rhythm, AI-slop, viewport fit</td>
+        </tr>
+        <tr>
+          <td><code>tools/arrows.js</code></td>
+          <td>Live SVG connector geometry, markers, and anchors</td>
+        </tr>
+        <tr>
+          <td><code>scripts/scrub-check.mjs</code></td>
+          <td>Zero leaked private strings, IPs, or tokens</td>
+        </tr>
+        <tr>
+          <td class="col-hero"><code>npm run check</code></td>
+          <td>Full CI gate: scrub, syntax, tests, demo build</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<p class="ed-verdict">Concise craft rules and deterministic checks let coding agents ship reliable decks.</p>
+</div>
+<footer class="foot footer">
+  <span class="foot-who"><span class="foot-mark" aria-hidden="true"></span>Open Deck Engine<span class="foot-sep">·</span>v2 Quickstart</span>
+  <span class="foot-chap"><span class="foot-chap-tag">CHAPTER</span><span class="foot-chap-name">Agents</span><span class="foot-chap-pos">1 / 2</span></span>
+  <span class="foot-cite"></span>
+  <span class="foot-page">06 / 07</span>
+</footer>
+</section>
+
+<section class="slide" id="controls" data-kind="thanks" data-chapter="3" data-steps="1" aria-label="Controls and Portable Sharing">
+<div class="stage-body">
+<div class="ctrl-wrap">
+  <div class="ctrl-head">
+    <div class="ctrl-bar"></div>
+    <p class="ed-kicker">PRESENTING AND SHARING</p>
+    <h1 class="ctrl-title">Controls and Portable Sharing</h1>
+  </div>
+
+  <div class="ctrl-grid">
+    <table class="ledger ed-ledger-lg">
+      <thead>
+        <tr>
+          <th>Key / Gesture</th>
+          <th>Presenter Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="ed-kbd">&rarr;</span> <span class="ed-kbd">Space</span></td>
+          <td>Advance next step (or snap active draw animation)</td>
+        </tr>
+        <tr>
+          <td><span class="ed-kbd">&larr;</span> <span class="ed-kbd">PgUp</span></td>
+          <td>Step backward through reveals and slides</td>
+        </tr>
+        <tr>
+          <td><span class="ed-kbd">Esc</span> <span class="ed-kbd">O</span> / <span class="ed-kbd">N</span></td>
+          <td>Toggle slide Overview grid or detached Speaker Notes</td>
+        </tr>
+        <tr>
+          <td><span class="ed-kbd">B</span> / <span class="ed-kbd">F</span></td>
+          <td>Instant navy blackout or browser fullscreen</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="ed-parchment ctrl-share">
+      <p class="ed-kicker">PORTABLE OUTPUTS</p>
+      <h3 class="ed-h3">Share Anywhere</h3>
+      <p class="ed-p">Send <code>dist/deck.html</code> as one offline file, host it on static pages, or attach <code>dist/deck.pdf</code> for archival handouts.</p>
+      <div class="ctrl-pen">
+        <span class="hand-v2">click any figure during q&amp;a to zoom 94%</span>
+      </div>
+    </div>
+  </div>
+
+  <p class="ed-verdict">Clone, scaffold, build, and present cleanly from any laptop.</p>
+</div>
+</div>
+<footer class="foot footer">
+  <span class="foot-who"><span class="foot-mark" aria-hidden="true"></span>Open Deck Engine<span class="foot-sep">·</span>v2 Quickstart</span>
+  <span class="foot-chap"><span class="foot-chap-tag">CHAPTER</span><span class="foot-chap-name">Agents</span><span class="foot-chap-pos">2 / 2</span></span>
+  <span class="foot-cite"></span>
+  <span class="foot-page">07 / 07</span>
+</footer>
+</section>
+</main>
+</div>
+<script type="application/json" id="deck-data">{"title": "Open Deck Engine", "presenter": "Open Deck Engine", "org": "v2 Quickstart", "slides": [{"id": "cover", "kind": "cover", "title": "Open Deck Engine", "steps": 1, "notes": [["▸ Title slide opens cleanly.", "Welcome to Open Deck Engine.", "Plain HTML, YAML, and SVG compile into calm 1920x1080 slides."]]}, {"id": "architecture", "kind": "concept", "title": "How the v2 Engine Builds", "steps": 3, "notes": [["▸ Author column appears on the left.", "Start with plain text files.", "Write your slide order in spec.yaml and keep CSS scoped per slide."], ["▸ First flow arrow and compile column draw on.", "build-v2.py compiles the deck.", "It checks fonts, scopes every rule, and wires the player runtime."], ["▸ Second arrow and delivery column finish the pipeline.", "Two clean outputs land on disk.", "Share one offline HTML file or export lossless 1920x1080 PDF pages."]]}, {"id": "prerequisites", "kind": "concept", "title": "Three Setup Tiers", "steps": 1, "notes": [["▸ Three-tier setup table appears.", "Keep your local setup light.", "Python and Node run builds, static checks, and HTML bundling.", "Add Chromium for PDFs, and install studio tools only when needed."]]}, {"id": "quickstart", "kind": "concept", "title": "Sixty-Second Quickstart", "steps": 2, "notes": [["▸ Three quickstart commands appear on the left.", "Three commands build any deck.", "Scaffold a folder, merge notes, compile HTML, and run verify.py."], ["▸ Output artifact summary appears on the right.", "No local server is needed.", "Open dist/deck.html directly in a browser or hand out dist/deck.pdf."]]}, {"id": "grammar", "kind": "concept", "title": "Editorial Grammar and Reveals", "steps": 3, "notes": [["▸ Four semantic color channels appear across the top.", "Every color has one job.", "Cobalt marks focus, teal marks verified wins, crimson marks risk, ochre marks truth."], ["▸ Parchment whitespace rule appears below.", "Open space gives each point room to breathe.", "Step reveals pace your talk while staying clear in handouts."], ["▸ Connector arrow and runtime ergonomics panel appear.", "Press-to-Finish keeps live delivery smooth.", "Click any figure during Q and A to zoom it full screen."]]}, {"id": "agents", "kind": "concept", "title": "Built for Coding Agents", "steps": 2, "notes": [["▸ Agent workflow summary appears on the left.", "Coding agents read AGENTS.md first.", "Lean craft rules pair with executable lints instead of bloated prose."], ["▸ Deterministic verification ledger appears on the right.", "Every check runs locally and in CI.", "verify.py, arrows.js, and scrub-check catch regressions before you present."]]}, {"id": "controls", "kind": "thanks", "title": "Controls and Portable Sharing", "steps": 1, "notes": [["▸ Closing keyboard ledger and sharing box appear.", "All controls work from the keyboard.", "Use arrows to pace, O for overview, N for notes, and B for blackout.", "Clone the repo and try your first talk today."]]}]}</script>
+<script src="player.js"></script>
+<script src="player-v2-addons.js"></script>
+</body>
+</html>

@@ -1,0 +1,229 @@
+/* Open Deck Engine v2 — Editorial Grammar (1920x1080) */
+:root {
+  --c-paper: #FFFFFF;
+  --c-ink: #071B33;
+  --c-ink-2: #233C57;
+  --c-muted: #566D85;
+  --c-line: rgba(7, 27, 52, 0.16);
+  --c-chip: #EEF2F7;
+  --c-footer: #002553;
+  --c-focus: #210ECA;
+  --c-focus-tint: #E9ECFF;
+  --c-good: #0E6A61;
+  --c-good-tint: #D9EFEB;
+  --c-bad: #B0322A;
+  --c-bad-tint: #F6DEDB;
+  --c-gold: #8A6410;
+  --c-gold-tint: #F5EAD2;
+  --c-track: #F2C14E;
+  --c-parchment: #FCFAF3;
+  --c-parchment-line: #E6DCC2;
+}
+[data-brand-mode="editorial-slate"] {
+  --c-ink: #0F172A;
+  --c-ink-2: #334155;
+  --c-muted: #64748B;
+  --c-footer: #0F172A;
+  --c-focus: #1684FF;
+  --c-focus-ink: #0E63CC;
+  --c-focus-tint: #EBF4FF;
+}
+[data-brand-mode="editorial-ink"] {
+  --c-paper: #FCFAF3;
+  --c-ink: #111827;
+  --c-ink-2: #374151;
+  --c-muted: #6B7280;
+  --c-footer: #111827;
+  --c-focus: #1D4ED8;
+  --c-focus-ink: #1E40AF;
+  --c-focus-tint: #EFF6FF;
+}
+
+/* 3-Row CSS Grid .canvas with :has() vertical budgeting */
+.canvas-v2 {
+  display: grid;
+  grid-template-rows: 112px minmax(0, 1fr) auto;
+  row-gap: 24px;
+  padding: 58px 102px 92px;
+  width: 1920px;
+  height: 1080px;
+  box-sizing: border-box;
+  background: var(--c-paper);
+  color: var(--c-ink);
+}
+/* Eyebrow-free monochrome content headers by default */
+section[data-kind="concept"] .slide-head .eyebrow { display: none; }
+section[data-kind="concept"] .slide-head h2 {
+  color: var(--c-ink);
+  font-size: 55px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.06;
+  white-space: nowrap;
+  margin: 0;
+}
+/* Proportional step-granular .cin-bar flush above 56px Oxford-navy footer */
+.cin-bar {
+  position: absolute; left: 0; right: 0; bottom: 56px; height: 24px;
+  display: flex; gap: 3px; padding: 0 102px; align-items: flex-end; z-index: 30;
+  background: transparent;
+}
+.cin-seg { flex: 1 1 0; cursor: pointer; display: flex; flex-direction: column; gap: 2px; }
+.cin-lab { font-size: 11px; font-weight: 600; color: var(--c-muted); letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cin-line { height: 4px; background: rgba(7, 27, 52, 0.14); border-radius: 2px; overflow: hidden; transition: height 160ms ease; }
+.cin-seg:hover .cin-line { height: 6px; }
+.cin-fill { height: 100%; width: 100%; background: var(--c-bad); transform-origin: left center; transform: scaleX(0); transition: transform 450ms cubic-bezier(.2,.7,.2,1); }
+
+/* Readable 56px footer chrome (>= 16px) */
+footer.foot-v2 {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 56px;
+  background: var(--c-footer); color: #FFFFFF;
+  display: grid; grid-template-columns: max-content max-content minmax(0,1fr) max-content;
+  align-items: center; gap: 28px; padding: 0 102px;
+  font-size: 16px; line-height: 1.25; box-sizing: border-box;
+}
+footer.foot-v2 .foot-muted { color: #B8C8DC; font-size: 15px; }
+
+/* Optional brand-aware card & ultra-minimal single-element stage */
+.card-soft {
+  background: var(--c-paper);
+  border: 1px solid var(--c-line);
+  border-radius: 14px;
+  padding: 28px 32px;
+}
+.stage-minimal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  height: 100%;
+  text-align: center;
+}
+.headline-accent { color: var(--c-focus); }
+
+/* Hairline Booktabs (.ledger) — zero vertical borders, zero zebra stripes */
+table.ledger { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+table.ledger thead th { border-top: 2.2px solid var(--c-ink); border-bottom: 1.2px solid var(--c-ink); padding: 12px 16px; text-align: left; font-weight: 600; color: var(--c-ink); }
+table.ledger tbody td { padding: 12px 16px; border: none; color: var(--c-ink-2); }
+table.ledger tbody tr:last-child td { border-bottom: 2.2px solid var(--c-ink); }
+table.ledger .col-hero { background: var(--c-good-tint); color: var(--c-good); font-weight: 600; }
+
+/* Professor's Pen (Caveat Medium 500 ~32px, lowercase, -1.5deg tilt) */
+.hand-v2 {
+  font-family: "Caveat", cursive; font-weight: 500; font-size: 32px; line-height: 1.05;
+  color: var(--c-focus); transform: rotate(-1.5deg); display: inline-block;
+}
+.hand-v2--bad { color: var(--c-bad); }
+.hand-v2--good { color: var(--c-good); }
+
+/* Dimming & Spotlight Ladder */
+.is-ghost { opacity: 0.16; }
+.is-dimmed { opacity: 0.25; transition: opacity 220ms ease; }
+.is-backdrop-dim { opacity: 0.08; }
+
+/* Live SVG Semantic Token Recoloring (Overrides static Manim fallback hexes!) */
+svg .tok-ink { fill: var(--c-ink); }
+svg .tok-ink2 { fill: var(--c-ink-2); }
+svg .tok-muted { fill: var(--c-muted); }
+svg .tok-focus { fill: var(--c-focus); }
+svg .tok-good { fill: var(--c-good); }
+svg .tok-bad { fill: var(--c-bad); }
+svg .tok-gold { fill: var(--c-gold); }
+svg .tok-s-ink { stroke: var(--c-ink); }
+svg .tok-s-focus { stroke: var(--c-focus); }
+svg .tok-s-good { stroke: var(--c-good); }
+svg .tok-s-bad { stroke: var(--c-bad); }
+
+/* Transparent PNG zero-dip plus-lighter crossfade */
+.xfade { position: relative; isolation: isolate; }
+.xfade > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; mix-blend-mode: plus-lighter; transition: opacity 260ms linear; }
+
+/* PaperBanana-Slide PB-1 / PB-2 Progressive Spotlight Stage */
+.pb-stage { position: relative; display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; }
+.pb-stage img.pb-img { max-width: 100%; max-height: 100%; object-fit: contain; mix-blend-mode: multiply; cursor: zoom-in; }
+.pb-scrim-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; transition: opacity 260ms cubic-bezier(.2,.7,.2,1); }
+
+/* Living [data-flow] connector pulses */
+@keyframes pl-flow { from { stroke-dashoffset: 600; } to { stroke-dashoffset: 0; } }
+path.flow-pulse { stroke-dasharray: 14 586; stroke-linecap: round; stroke-width: 3.4px; opacity: 0.85; animation: pl-flow 3.2s linear infinite; pointer-events: none; }
+
+/* Bidirectional src-focus citation spotlight */
+.src-hl { background: rgba(255, 200, 87, 0.22); box-shadow: 0 0 0 4px rgba(255, 200, 87, 0.35); border-radius: 3px; }
+.src-dim { opacity: 0.28 !important; transition: opacity 150ms ease; }
+
+/* Presenter blackout overlay (B key) */
+#deck-blackout { position: fixed; inset: 0; background: #002553; z-index: 9500; display: none; }
+#deck-blackout.open { display: block; }
+
+@page {
+  size: 20in 11.25in;
+  margin: 0;
+}
+
+@media print {
+  html,
+  body,
+  html.is-overview,
+  html.is-overview body {
+    width: 1920px !important;
+    height: auto !important;
+    overflow: visible !important;
+    background: var(--c-paper, #FFFFFF) !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  #stage,
+  html.is-overview #stage,
+  #deck,
+  html.is-overview #deck {
+    position: static !important;
+    inset: auto !important;
+    width: 1920px !important;
+    height: auto !important;
+    display: block !important;
+    transform: none !important;
+    overflow: visible !important;
+    background: var(--c-paper, #FFFFFF) !important;
+  }
+
+  .slide,
+  html.is-overview .slide {
+    display: block !important;
+    position: relative !important;
+    left: auto !important;
+    top: auto !important;
+    width: 1920px !important;
+    height: 1080px !important;
+    transform: none !important;
+    outline: none !important;
+    border: none !important;
+    page-break-after: always;
+    break-after: page;
+  }
+
+  .slide:last-child,
+  html.is-overview .slide:last-child {
+    page-break-after: auto;
+    break-after: auto;
+  }
+
+  [data-in],
+  [data-only] {
+    opacity: 1 !important;
+    visibility: visible !important;
+    transition: none !important;
+  }
+
+  [data-out] {
+    opacity: 0 !important;
+    visibility: hidden !important;
+  }
+
+  .cin-bar, .pb-scrim-svg, path.flow-pulse, #deck-blackout { display: none !important; opacity: 0 !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  path.flow-pulse { animation: none !important; display: none; }
+  .cin-fill, .xfade > img, .pb-scrim-svg { transition: none !important; }
+}

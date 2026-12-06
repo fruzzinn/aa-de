@@ -1,0 +1,39 @@
+{
+  "name": "aa-de",
+  "version": "0.2.0",
+  "description": "18-module editorial HTML and PDF presentation engine with deterministic verification gates and creative studio scripts.",
+  "license": "MIT",
+  "bin": {
+    "aa-de": "./bin/aa-de.mjs"
+  },
+  "files": [
+    "bin/",
+    "engine/",
+    "scripts/",
+    "skills/",
+    "docs/",
+    "README.md",
+    "LICENSE",
+    "AGENTS.md",
+    "!**/__pycache__/**",
+    "!**/*.pyc"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "python3 examples/quickstart-deck/tools/merge_notes.py && python3 examples/quickstart-deck/deck/build.py --export --html-only --export-dir examples/quickstart-deck/dist --strict",
+    "export": "node examples/quickstart-deck/deck/export_pdf.js --final-only examples/quickstart-deck/dist/deck.html examples/quickstart-deck/dist/deck.pdf",
+    "fast-edit": "node scripts/fast-edit.mjs",
+    "new": "python3 scripts/scaffold-deck.py",
+    "verify": "python3 examples/quickstart-deck/tools/verify.py --no-build --skip-browser",
+    "verify-qr": "python3 scripts/verify-qr.py",
+    "scrub": "node scripts/scrub-check.mjs",
+    "test": "node --test tests/deck-engine.test.mjs tests/cli-aa-de.test.mjs",
+    "check": "node scripts/scrub-check.mjs && python3 -m py_compile engine/*.py engine/tools/*.py scripts/*.py && node scripts/syntax-check.mjs && node --test tests/deck-engine.test.mjs tests/cli-aa-de.test.mjs && npm run build && npm run verify && node scripts/scrub-check.mjs"
+  },
+  "dependencies": {
+    "jsqr": "1.4.0",
+    "pngjs": "7.0.0"
+  }
+}

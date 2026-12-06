@@ -1,0 +1,51 @@
+meta:
+  title: "Open Deck Engine"
+  subtitle: "Editorial HTML and PDF Presentations"
+  presenter: "Open Deck Engine"
+  org: "v2 Quickstart"
+  brand_mode: "editorial-light"
+  tag: "v2.0"
+  lang: "en"
+chapters:
+  1:
+    label: "Engine"
+  2:
+    label: "Workflow"
+  3:
+    label: "Agents"
+slides:
+  - id: cover
+    kind: cover
+    chapter: 1
+    title: "Open Deck Engine"
+    steps: 1
+  - id: architecture
+    kind: concept
+    chapter: 1
+    title: "How the v2 Engine Builds"
+    steps: 3
+  - id: prerequisites
+    kind: concept
+    chapter: 1
+    title: "Three Setup Tiers"
+    steps: 1
+  - id: quickstart
+    kind: concept
+    chapter: 2
+    title: "Sixty-Second Quickstart"
+    steps: 2
+  - id: grammar
+    kind: concept
+    chapter: 2
+    title: "Editorial Grammar and Reveals"
+    steps: 3
+  - id: agents
+    kind: concept
+    chapter: 3
+    title: "Built for Coding Agents"
+    steps: 2
+  - id: controls
+    kind: thanks
+    chapter: 3
+    title: "Controls and Portable Sharing"
+    steps: 1

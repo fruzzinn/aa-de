@@ -1,0 +1,12 @@
+image: node:22-bookworm-slim
+
+stages: [verify]
+
+deck:build-and-verify:
+  stage: verify
+  script:
+    - apt-get update && apt-get install -y --no-install-recommends python3 python3-yaml
+    - test -f deck/spec.yaml
+    - python3 tools/merge_notes.py
+    - python3 deck/build.py --strict
+    - python3 tools/verify.py --no-build --skip-browser

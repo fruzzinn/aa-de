@@ -1,0 +1,34 @@
+<div class="prereq-wrap">
+  <table class="ledger ed-ledger-lg">
+    <thead>
+      <tr>
+        <th>Tier</th>
+        <th>Capabilities Unlocked</th>
+        <th>Required Tools</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="col-hero">Tier 1: Core</td>
+        <td>Scaffold, author, verify static rules, and bundle single-file HTML</td>
+        <td>Python &ge; 3.10 (PyYAML), Node.js &ge; 20, modern browser</td>
+      </tr>
+      <tr>
+        <td>Tier 2: PDF &amp; QA</td>
+        <td>Lossless 1920x1080 PDF export, SVG arrow checks, full-res step shots</td>
+        <td>Chromium or Playwright (<code>npx playwright install chromium</code>)</td>
+      </tr>
+      <tr>
+        <td>Tier 3: Media Studio</td>
+        <td>Transparent Manim clips, vtracer cast SVGs, P1 to P4 photo modes</td>
+        <td>Manim CE &ge; 0.22.1, ffmpeg (VP9), vtracer, svgo, roughjs, Pillow</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="ed-parchment prereq-note">
+    <p class="ed-p"><strong>Install only what your talk uses:</strong> Tier 1 runs locally and in minimal CI containers with zero browser or GPU dependencies.</p>
+  </div>
+</div>
+
+<p class="ed-verdict">Start presenting with Python and Node alone; add Chromium and studio tools on demand.</p>

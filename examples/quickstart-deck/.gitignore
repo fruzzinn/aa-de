@@ -1,0 +1,6 @@
+.work/preview/
+.work/pb/
+.work/photo_candidates/
+deck/.preview-*.html
+build/media/
+__pycache__/

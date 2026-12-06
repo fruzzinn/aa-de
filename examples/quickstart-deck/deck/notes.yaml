@@ -1,0 +1,57 @@
+# Auto-merged from deck/notes_parts/*.yaml
+
+cover:
+  notes:
+  - - ▸ Title slide opens cleanly.
+    - Welcome to Open Deck Engine.
+    - Plain HTML, YAML, and SVG compile into calm 1920x1080 slides.
+architecture:
+  notes:
+  - - ▸ Author column appears on the left.
+    - Start with plain text files.
+    - Write your slide order in spec.yaml and keep CSS scoped per slide.
+  - - ▸ First flow arrow and compile column draw on.
+    - build-v2.py compiles the deck.
+    - It checks fonts, scopes every rule, and wires the player runtime.
+  - - ▸ Second arrow and delivery column finish the pipeline.
+    - Two clean outputs land on disk.
+    - Share one offline HTML file or export lossless 1920x1080 PDF pages.
+prerequisites:
+  notes:
+  - - ▸ Three-tier setup table appears.
+    - Keep your local setup light.
+    - Python and Node run builds, static checks, and HTML bundling.
+    - Add Chromium for PDFs, and install studio tools only when needed.
+quickstart:
+  notes:
+  - - ▸ Three quickstart commands appear on the left.
+    - Three commands build any deck.
+    - Scaffold a folder, merge notes, compile HTML, and run verify.py.
+  - - ▸ Output artifact summary appears on the right.
+    - No local server is needed.
+    - Open dist/deck.html directly in a browser or hand out dist/deck.pdf.
+grammar:
+  notes:
+  - - ▸ Four semantic color channels appear across the top.
+    - Every color has one job.
+    - Cobalt marks focus, teal marks verified wins, crimson marks risk, ochre marks truth.
+  - - ▸ Parchment whitespace rule appears below.
+    - Open space gives each point room to breathe.
+    - Step reveals pace your talk while staying clear in handouts.
+  - - ▸ Connector arrow and runtime ergonomics panel appear.
+    - Press-to-Finish keeps live delivery smooth.
+    - Click any figure during Q and A to zoom it full screen.
+agents:
+  notes:
+  - - ▸ Agent workflow summary appears on the left.
+    - Coding agents read AGENTS.md first.
+    - Lean craft rules pair with executable lints instead of bloated prose.
+  - - ▸ Deterministic verification ledger appears on the right.
+    - Every check runs locally and in CI.
+    - verify.py, arrows.js, and scrub-check catch regressions before you present.
+controls:
+  notes:
+  - - ▸ Closing keyboard ledger and sharing box appear.
+    - All controls work from the keyboard.
+    - Use arrows to pace, O for overview, N for notes, and B for blackout.
+    - Clone the repo and try your first talk today.

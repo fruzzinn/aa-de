@@ -1,0 +1,7 @@
+notes:
+  - - "▸ Agent workflow summary appears on the left."
+    - "Coding agents read AGENTS.md first."
+    - "Lean craft rules pair with executable lints instead of bloated prose."
+  - - "▸ Deterministic verification ledger appears on the right."
+    - "Every check runs locally and in CI."
+    - "verify.py, arrows.js, and scrub-check catch regressions before you present."

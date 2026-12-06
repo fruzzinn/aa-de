@@ -1,0 +1,7 @@
+notes:
+  - - "▸ Three quickstart commands appear on the left."
+    - "Three commands build any deck."
+    - "Scaffold a folder, merge notes, compile HTML, and run verify.py."
+  - - "▸ Output artifact summary appears on the right."
+    - "No local server is needed."
+    - "Open dist/deck.html directly in a browser or hand out dist/deck.pdf."

@@ -1,0 +1,53 @@
+#cover .cover-wrap {
+  position: absolute;
+  left: 102px;
+  right: 102px;
+  top: 168px;
+  bottom: 120px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 24px;
+}
+
+#cover .cover-bar {
+  width: 90px;
+  height: 6px;
+  background: var(--c-bad, #B0322A);
+}
+
+#cover .cover-eyebrow {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--c-muted, #566D85);
+}
+
+#cover .cover-title {
+  margin: 0;
+  font-size: 92px;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.02;
+  color: var(--c-ink, #071B33);
+}
+
+#cover .cover-sub {
+  margin: 0;
+  max-width: 1180px;
+  font-size: 32px;
+  line-height: 1.42;
+  color: var(--c-ink-2, #233C57);
+}
+
+#cover .cover-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 12px;
+}
+
+#cover .cover-note {
+  margin-top: 22px;
+}

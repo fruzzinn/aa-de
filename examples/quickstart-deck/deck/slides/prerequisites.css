@@ -1,0 +1,11 @@
+#prerequisites .prereq-wrap {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 44px;
+}
+
+#prerequisites .prereq-note {
+  max-width: 1360px;
+}

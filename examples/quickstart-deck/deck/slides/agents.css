@@ -1,0 +1,10 @@
+#agents .agents-wrap {
+  flex: 1 1 auto;
+  align-items: center;
+}
+
+#agents .agents-right {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}

@@ -1,0 +1,33 @@
+#grammar .gram-wrap {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 36px;
+}
+
+#grammar .gram-channels {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 28px;
+}
+
+#grammar .gram-bottom {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) 96px minmax(0, 1fr);
+  align-items: center;
+  gap: 20px;
+}
+
+#grammar .gram-arrow svg {
+  width: 96px;
+  height: 48px;
+  display: block;
+}
+
+#grammar .gram-arrow path.sketch-path {
+  fill: none;
+  stroke: var(--c-good, #0E6A61);
+  stroke-width: 3;
+  stroke-linecap: round;
+}

@@ -1,0 +1,5 @@
+notes:
+  - - "▸ Three-tier setup table appears."
+    - "Keep your local setup light."
+    - "Python and Node run builds, static checks, and HTML bundling."
+    - "Add Chromium for PDFs, and install studio tools only when needed."

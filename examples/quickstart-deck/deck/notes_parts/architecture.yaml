@@ -1,0 +1,10 @@
+notes:
+  - - "▸ Author column appears on the left."
+    - "Start with plain text files."
+    - "Write your slide order in spec.yaml and keep CSS scoped per slide."
+  - - "▸ First flow arrow and compile column draw on."
+    - "build-v2.py compiles the deck."
+    - "It checks fonts, scopes every rule, and wires the player runtime."
+  - - "▸ Second arrow and delivery column finish the pipeline."
+    - "Two clean outputs land on disk."
+    - "Share one offline HTML file or export lossless 1920x1080 PDF pages."
