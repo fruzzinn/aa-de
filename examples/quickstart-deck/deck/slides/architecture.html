@@ -1,6 +1,6 @@
 <div class="arch-stage">
   <div class="arch-row">
-    <div class="ed-panel arch-box" data-in="1">
+    <div class="ed-panel arch-box" id="arch-author" data-in="1" data-focus="1">
       <p class="ed-kicker">01 / AUTHOR</p>
       <h3 class="ed-h3">Plain Spec + Slides</h3>
       <p class="ed-p">Write <code>deck/spec.yaml</code>, semantic slide HTML, scoped CSS, and YAML speaker notes.</p>
@@ -12,27 +12,38 @@
       </svg>
     </div>
 
-    <div class="ed-panel ed-panel--focus arch-box" data-in="2">
+    <div class="ed-panel ed-panel--focus arch-box" id="arch-compile" data-in="2" data-focus="2">
       <p class="ed-kicker">02 / COMPILE</p>
       <h3 class="ed-h3">18-Module v2 Engine</h3>
-      <p class="ed-p"><code>build-v2.py</code> validates tokens, scopes CSS, embeds runtime JS, and verifies layout rules.</p>
+      <p class="ed-p"><code>build-v2.py</code> <mark class="hl-focus">validates tokens</mark>, scopes CSS, embeds runtime JS, and verifies layout rules.</p>
     </div>
 
     <div class="arch-arrow" data-in="3">
       <svg viewBox="0 0 120 48" aria-hidden="true">
-        <path class="sketch-path" data-flow d="M 8 24 L 106 24" marker-end="url(#arrow-teal)"></path>
+        <path class="sketch-path arch-flow-teal" data-flow d="M 8 24 L 106 24" marker-end="url(#arrow-teal)"></path>
       </svg>
     </div>
 
-    <div class="ed-panel ed-panel--good arch-box" data-in="3">
+    <div class="ed-panel ed-panel--good arch-box" id="arch-deliver" data-in="3" data-focus="3">
       <p class="ed-kicker">03 / DELIVER</p>
       <h3 class="ed-h3">HTML + 16:9 PDF</h3>
-      <p class="ed-p">Emit a self-contained <code>deck.html</code> and lossless <code>1920x1080</code> pages via <code>export_pdf.js</code>.</p>
+      <p class="ed-p">Emit a <mark class="hl-focus hl-focus--good">self-contained</mark> <code>deck.html</code> and lossless <code>1920x1080</code> pages via <code>export_pdf.js</code>.</p>
     </div>
   </div>
 
-  <div class="arch-annotation" data-in="3">
-    <span class="hand-v2">all assets inline cleanly for offline projection</span>
+  <div class="arch-callouts">
+    <div class="arch-callout arch-callout--compile" data-only="2">
+      <svg class="arch-pointer" viewBox="0 0 80 68" aria-hidden="true">
+        <path class="sketch-path arch-pointer-blue" d="M 14 58 Q 22 22 64 10" marker-end="url(#arrow-blue)"></path>
+      </svg>
+      <span class="hand-v2">catches drift before projection</span>
+    </div>
+    <div class="arch-callout arch-callout--deliver" data-in="3">
+      <svg class="arch-pointer" viewBox="0 0 80 68" aria-hidden="true">
+        <path class="sketch-path arch-pointer-teal" d="M 14 58 Q 22 22 64 10" marker-end="url(#arrow-teal)"></path>
+      </svg>
+      <span class="hand-v2 hand-v2--good">all assets inline cleanly for offline projection</span>
+    </div>
   </div>
 </div>
 

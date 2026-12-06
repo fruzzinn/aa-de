@@ -244,14 +244,68 @@
 
     initCinBar();
 
-    document.querySelectorAll("path[data-flow-wire]").forEach((p) => {
+    const FLOW_STRIP_ATTRS = [
+      "data-flow",
+      "data-flow-wire",
+      "data-flow-init",
+      "id",
+      "marker-start",
+      "marker-mid",
+      "marker-end",
+      "data-from",
+      "data-to",
+      "fill",
+      "fill-opacity",
+      "stroke",
+      "stroke-width",
+      "stroke-dasharray",
+      "stroke-dashoffset",
+      "stroke-linecap",
+      "stroke-opacity",
+    ];
+    const FLOW_STRIP_STYLES = [
+      "fill",
+      "fill-opacity",
+      "stroke",
+      "stroke-width",
+      "stroke-dasharray",
+      "stroke-dashoffset",
+      "stroke-linecap",
+      "stroke-opacity",
+      "marker-start",
+      "marker-mid",
+      "marker-end",
+      "filter",
+      "animation",
+      "animation-name",
+      "animation-duration",
+      "animation-timing-function",
+      "animation-delay",
+      "animation-iteration-count",
+      "animation-direction",
+      "animation-fill-mode",
+      "animation-play-state",
+      "pointer-events",
+    ];
+
+    document.querySelectorAll("path[data-flow], path[data-flow-wire]").forEach((p) => {
       if (p.dataset.flowInit) return;
       p.dataset.flowInit = "1";
+      const cs = getComputedStyle(p);
+      const baseStroke = cs.stroke && cs.stroke !== "none" ? cs.stroke : "";
+      const baseWidth = parseFloat(cs.strokeWidth);
       const twin = p.cloneNode(false);
-      twin.removeAttribute("data-flow-wire");
-      twin.setAttribute("pathLength", "600");
+      for (const attr of FLOW_STRIP_ATTRS) twin.removeAttribute(attr);
+      for (const prop of FLOW_STRIP_STYLES) twin.style.removeProperty(prop);
+      twin.classList.remove("draw", "is-drawing", "is-drawn");
       twin.classList.add("flow-pulse");
-      twin.style.animationDelay = (-Math.random() * 3.2).toFixed(2) + "s";
+      twin.setAttribute("aria-hidden", "true");
+      twin.setAttribute("pathLength", "600");
+      if (baseStroke) twin.style.setProperty("--flow-base-stroke", baseStroke);
+      if (Number.isFinite(baseWidth) && baseWidth > 0) {
+        twin.style.setProperty("--flow-pulse-width", `${Math.max(5.5, Math.min(10, baseWidth * 2)).toFixed(1)}px`);
+      }
+      twin.style.setProperty("--flow-pulse-delay", (-Math.random() * 3.2).toFixed(2) + "s");
       p.parentNode && p.parentNode.insertBefore(twin, p.nextSibling);
     });
 

@@ -7,15 +7,18 @@ cover:
     - Plain HTML, YAML, and SVG compile into calm 1920x1080 slides.
 architecture:
   notes:
-  - - ▸ Author column appears on the left.
+  - - ▸ Author column enters in focus on the left.
     - Start with plain text files.
     - Write your slide order in spec.yaml and keep CSS scoped per slide.
-  - - ▸ First flow arrow and compile column draw on.
+  - - ▸ First flow arrow and compile column enter in focus while the author column dims.
     - build-v2.py compiles the deck.
-    - It checks fonts, scopes every rule, and wires the player runtime.
-  - - ▸ Second arrow and delivery column finish the pipeline.
+    - It checks tokens, scopes each rule, and wires the player before your talk.
+  - - ▸ Second arrow and delivery column enter in focus with a pointer callout.
     - Two clean outputs land on disk.
     - Share one offline HTML file or export lossless 1920x1080 PDF pages.
+  - - ▸ All three pipeline stages return to full contrast.
+    - One spec drives the whole workflow from draft to final handout.
+    - Next, see the three setup tiers.
 prerequisites:
   notes:
   - - ▸ Three-tier setup table appears.

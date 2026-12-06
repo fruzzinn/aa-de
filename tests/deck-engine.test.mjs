@@ -289,6 +289,8 @@ test("quickstart-deck uses real v2 engine with 7 slides, live SVG arrows, and bu
   assert.match(archHtml, /data-flow/);
   assert.match(archHtml, /data-in="1"/);
   assert.match(archHtml, /data-in="3"/);
+  assert.match(archHtml, /data-focus="1"/);
+  assert.match(archHtml, /class="hl-focus/);
 
   const distHtmlPath = path.join(demoDir, "dist", "deck.html");
   assert.ok(fs.existsSync(distHtmlPath));
@@ -1855,6 +1857,1018 @@ test("measure.js derives zoomed overflow clipping bounds in stage coordinates", 
       },
     );
   } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test("verify.py validates data-focus step ranges while accepting multi-step and dim-only targets", () => {
+  const tmp = makeTempDir("ode-focus-verify-");
+  const target = path.join(tmp, "focus-verify-deck");
+  try {
+    execFileSync(
+      "python3",
+      [
+        path.join(REPO_ROOT, "scripts", "scaffold-deck.py"),
+        target,
+        "--slug",
+        "focus-verify-deck",
+        "--title",
+        "Focus Verify Deck",
+        "--no-host-assets",
+      ],
+      { stdio: "pipe" },
+    );
+    fs.writeFileSync(
+      path.join(target, "deck", "spec.yaml"),
+      [
+        "meta:",
+        '  title: "Focus Verify Deck"',
+        '  subtitle: "Test"',
+        '  presenter: "Test"',
+        '  org: "Test"',
+        '  brand_mode: "editorial-light"',
+        "slides:",
+        "  - id: cover",
+        "    kind: cover",
+        "    title: Focus Verify Deck",
+        "    steps: 3",
+      ].join("\n") + "\n",
+      "utf8",
+    );
+    fs.writeFileSync(
+      path.join(target, "deck", "slides", "cover.html"),
+      [
+        '<div class="stage-minimal">',
+        "  <h1>Focus Verify Deck</h1>",
+        '  <div data-focus="1, 2">One</div>',
+        '  <div data-focus="">Background</div>',
+        "</div>",
+      ].join("\n") + "\n",
+      "utf8",
+    );
+    fs.writeFileSync(
+      path.join(target, "deck", "notes_parts", "cover.yaml"),
+      [
+        "notes:",
+        '  - - "▸ Step one enters."',
+        '    - "Short line."',
+        '  - - "▸ Step two enters."',
+        '    - "Medium spoken sentence for step two."',
+        '  - - "▸ Step three closes cleanly."',
+        '    - "All items return to full contrast now."',
+      ].join("\n") + "\n",
+      "utf8",
+    );
+    execFileSync("python3", [path.join(target, "tools", "merge_notes.py")], { stdio: "pipe" });
+    execFileSync("python3", [path.join(target, "deck", "build.py"), "--strict"], { stdio: "pipe" });
+    execFileSync("python3", [path.join(target, "tools", "verify.py"), "--no-build", "--skip-browser"], { stdio: "pipe" });
+
+    fs.writeFileSync(
+      path.join(target, "deck", "slides", "cover.html"),
+      '<div class="stage-minimal"><h1>Focus Verify Deck</h1><div data-focus="9">Out of range</div></div>\n',
+      "utf8",
+    );
+    execFileSync("python3", [path.join(target, "deck", "build.py"), "--strict"], { stdio: "pipe" });
+    assert.throws(
+      () =>
+        execFileSync(
+          "python3",
+          [path.join(target, "tools", "verify.py"), "--no-build", "--skip-browser"],
+          { encoding: "utf8", stdio: "pipe" },
+        ),
+      (err) => {
+        const out = String(err.stdout || "") + String(err.stderr || "");
+        assert.match(out, /FAIL \[steps\].*invalid data-focus='9' for steps=3/);
+        return true;
+      },
+    );
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test("runtime toggles data-focus classes, clears non-focus steps, prints legibly, and initializes path[data-flow] without duplicates", async (t) => {
+  if (!hasPlaywright()) {
+    t.skip("Playwright/Chromium not installed in this environment");
+    return;
+  }
+  const tmp = makeTempDir("ode-focus-runtime-");
+  const target = path.join(tmp, "focus-runtime-deck");
+  const dp = _require(path.join(REPO_ROOT, "engine", "tools", "deckpage.js"));
+  let browser = null;
+  try {
+    execFileSync(
+      "python3",
+      [
+        path.join(REPO_ROOT, "scripts", "scaffold-deck.py"),
+        target,
+        "--slug",
+        "focus-runtime-deck",
+        "--title",
+        "Focus Runtime Deck",
+        "--brand-mode",
+        "editorial-slate",
+        "--no-host-assets",
+      ],
+      { stdio: "pipe" },
+    );
+    fs.writeFileSync(
+      path.join(target, "deck", "spec.yaml"),
+      [
+        "meta:",
+        '  title: "Focus Runtime Deck"',
+        '  subtitle: "Runtime"',
+        '  presenter: "Test"',
+        '  org: "Test"',
+        '  brand_mode: "editorial-slate"',
+        "slides:",
+        "  - id: cover",
+        "    kind: cover",
+        "    title: Focus Runtime Deck",
+        "    steps: 4",
+      ].join("\n") + "\n",
+      "utf8",
+    );
+    fs.writeFileSync(
+      path.join(target, "deck", "slides", "cover.html"),
+      [
+        '<div class="focus-demo">',
+        '  <div id="card-a" class="card-soft" data-focus="1">Alpha <mark id="hl-inline" class="hl-focus">key</mark></div>',
+        '  <div id="card-b" class="card-soft" data-focus="2, 3">Beta</div>',
+        '  <div id="card-c" class="card-soft" data-focus="3">Gamma</div>',
+        '  <div id="card-bg" class="card-soft" data-focus="">Context</div>',
+        '  <svg id="flow-svg" viewBox="0 0 240 60" aria-hidden="true">',
+        '    <path id="wire-flow" class="sketch-path" data-flow d="M 10 15 L 220 15" marker-end="url(#arrow-blue)"></path>',
+        '    <path id="wire-legacy" class="sketch-path" data-flow-wire d="M 10 30 L 220 30" marker-end="url(#arrow-teal)"></path>',
+        '    <path id="wire-both" class="sketch-path" data-flow data-flow-wire d="M 10 45 L 220 45" marker-end="url(#arrow-ink)"></path>',
+        "  </svg>",
+        "</div>",
+      ].join("\n") + "\n",
+      "utf8",
+    );
+    fs.writeFileSync(
+      path.join(target, "deck", "slides", "cover.css"),
+      [
+        "#cover .focus-demo { display: grid; gap: 16px; padding: 64px 102px; font-size: 30px; }",
+        "#cover #flow-svg { width: 240px; height: 60px; display: block; }",
+        "#cover #flow-svg path { fill: none; stroke: var(--c-focus); stroke-width: 3; }",
+      ].join("\n") + "\n",
+      "utf8",
+    );
+    fs.writeFileSync(
+      path.join(target, "deck", "notes_parts", "cover.yaml"),
+      [
+        "notes:",
+        '  - - "▸ Alpha focuses."',
+        '    - "Step one."',
+        '  - - "▸ Beta focuses."',
+        '    - "Step two shows one spotlight."',
+        '  - - "▸ Beta and Gamma focus together."',
+        '    - "Step three pairs two items."',
+        '  - - "▸ All cards return to full contrast."',
+        '    - "Step four clears focus."',
+      ].join("\n") + "\n",
+      "utf8",
+    );
+    execFileSync("python3", [path.join(target, "tools", "merge_notes.py")], { stdio: "pipe" });
+    execFileSync(
+      "python3",
+      [
+        path.join(target, "deck", "build.py"),
+        "--export",
+        "--html-only",
+        "--export-dir",
+        path.join(target, "dist"),
+        "--strict",
+      ],
+      { stdio: "pipe" },
+    );
+
+    const launched = await dp.launch();
+    browser = launched.browser;
+    const page = await launched.context.newPage();
+    await page.goto(dp.fileUrl(path.join(target, "dist", "deck.html")), { waitUntil: "load" });
+    await page.waitForFunction(() => window.deck && typeof window.deck.go === "function");
+
+    const readFocus = () =>
+      page.evaluate(() =>
+        ["card-a", "card-b", "card-c", "card-bg"].map((id) => {
+          const el = document.getElementById(id);
+          return {
+            id,
+            focused: el.classList.contains("is-focused"),
+            dimmed: el.classList.contains("is-dimmed"),
+          };
+        }),
+      );
+
+    await page.evaluate(() => window.deck.go(1, 1));
+    assert.deepEqual(await readFocus(), [
+      { id: "card-a", focused: true, dimmed: false },
+      { id: "card-b", focused: false, dimmed: true },
+      { id: "card-c", focused: false, dimmed: true },
+      { id: "card-bg", focused: false, dimmed: true },
+    ]);
+
+    await page.evaluate(() => window.deck.go(1, 2));
+    assert.deepEqual(await readFocus(), [
+      { id: "card-a", focused: false, dimmed: true },
+      { id: "card-b", focused: true, dimmed: false },
+      { id: "card-c", focused: false, dimmed: true },
+      { id: "card-bg", focused: false, dimmed: true },
+    ]);
+
+    await page.evaluate(() => window.deck.go(1, 3));
+    assert.deepEqual(await readFocus(), [
+      { id: "card-a", focused: false, dimmed: true },
+      { id: "card-b", focused: true, dimmed: false },
+      { id: "card-c", focused: true, dimmed: false },
+      { id: "card-bg", focused: false, dimmed: true },
+    ]);
+
+    await page.evaluate(() => window.deck.go(1, 4));
+    assert.deepEqual(await readFocus(), [
+      { id: "card-a", focused: false, dimmed: false },
+      { id: "card-b", focused: false, dimmed: false },
+      { id: "card-c", focused: false, dimmed: false },
+      { id: "card-bg", focused: false, dimmed: false },
+    ]);
+
+    const pulses = await page.evaluate(() =>
+      Array.from(document.querySelectorAll("#flow-svg path.flow-pulse")).map((el) => ({
+        pathLength: el.getAttribute("pathLength"),
+        hasFlow: el.hasAttribute("data-flow"),
+        hasFlowWire: el.hasAttribute("data-flow-wire"),
+        hasId: el.hasAttribute("id"),
+        hasMarkerEnd: el.hasAttribute("marker-end"),
+        hasDraw: el.classList.contains("draw"),
+      })),
+    );
+    assert.equal(pulses.length, 3, "must create exactly one .flow-pulse twin per wire without duplicating data-flow + data-flow-wire");
+    for (const p of pulses) {
+      assert.equal(p.pathLength, "600");
+      assert.equal(p.hasFlow, false);
+      assert.equal(p.hasFlowWire, false);
+      assert.equal(p.hasId, false);
+      assert.equal(p.hasMarkerEnd, false);
+      assert.equal(p.hasDraw, false);
+    }
+
+    await page.evaluate(() => window.deck.go(1, 1));
+    await page.emulateMedia({ media: "print" });
+    const printState = await page.evaluate(() => ({
+      dimmedOpacity: getComputedStyle(document.getElementById("card-b")).opacity,
+      hlBg: getComputedStyle(document.getElementById("hl-inline")).backgroundColor,
+    }));
+    assert.equal(printState.dimmedOpacity, "1", "@media print must restore dimmed items to full legibility");
+    assert.notEqual(printState.hlBg, "rgba(0, 0, 0, 0)", "@media print must preserve intentional .hl-focus background");
+  } finally {
+    if (browser) await browser.close();
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test("quickstart-deck passes browser verify, arrows.js, and both --final-only and --all-steps PDF export", (t) => {
+  if (!hasPlaywright()) {
+    t.skip("Playwright/Chromium not installed in this environment");
+    return;
+  }
+  const tmp = makeTempDir("ode-qs-e2e-");
+  const demoDir = path.join(REPO_ROOT, "examples", "quickstart-deck");
+  const demoBuildDir = path.join(demoDir, "build");
+  const hadBuildDir = fs.existsSync(demoBuildDir);
+  const binPath = path.join(REPO_ROOT, "bin", "aa-de.mjs");
+  try {
+    const verifyOut = execFileSync(
+      process.execPath,
+      [binPath, "verify", demoDir, "--require-browser"],
+      { encoding: "utf8", stdio: "pipe" },
+    );
+    assert.match(verifyOut, /verify: ALL CHECKS PASSED, 0 warning\(s\)/);
+
+    const arrowsOut = execFileSync(
+      process.execPath,
+      [
+        path.join(demoDir, "tools", "arrows.js"),
+        "--deck",
+        path.join(demoDir, "dist", "deck.html"),
+        "--out",
+        path.join(tmp, "arrows"),
+      ],
+      { encoding: "utf8", stdio: "pipe" },
+    );
+    const arrowsJson = JSON.parse(arrowsOut.trim());
+    assert.equal(arrowsJson.ok, true);
+    assert.equal(arrowsJson.violations, 0);
+    assert.ok(arrowsJson.arrow_steps >= 4);
+
+    const finalPdf = path.join(tmp, "final.pdf");
+    const finalOut = execFileSync(
+      process.execPath,
+      [binPath, "export", demoDir, "--final-only", finalPdf],
+      { encoding: "utf8", stdio: "pipe" },
+    );
+    assert.match(finalOut, /7 pages/);
+    assert.match(fs.readFileSync(finalPdf).subarray(0, 8).toString("latin1"), /^%PDF-1\./);
+
+    const allStepsPdf = path.join(tmp, "all-steps.pdf");
+    const allStepsOut = execFileSync(
+      process.execPath,
+      [binPath, "export", demoDir, "--all-steps", allStepsPdf],
+      { encoding: "utf8", stdio: "pipe" },
+    );
+    assert.match(allStepsOut, /14 pages/);
+    assert.match(fs.readFileSync(allStepsPdf).subarray(0, 8).toString("latin1"), /^%PDF-1\./);
+  } finally {
+    if (!hadBuildDir) fs.rmSync(demoBuildDir, { recursive: true, force: true });
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test("flow-pulse renders visibly independent of source selector and produces clear pixel contrast on quickstart connectors", async (t) => {
+  if (!hasPlaywright()) {
+    t.skip("Playwright/Chromium not installed in this environment");
+    return;
+  }
+  const { PNG } = _require("pngjs");
+  const dp = _require(path.join(REPO_ROOT, "engine", "tools", "deckpage.js"));
+  const tmp = makeTempDir("ode-flow-visible-");
+  const target = path.join(tmp, "flow-selector-deck");
+  let browser = null;
+  try {
+    execFileSync(
+      "python3",
+      [
+        path.join(REPO_ROOT, "scripts", "scaffold-deck.py"),
+        target,
+        "--slug",
+        "flow-selector-deck",
+        "--title",
+        "Flow Selector Deck",
+        "--no-host-assets",
+      ],
+      { stdio: "pipe" },
+    );
+    fs.writeFileSync(
+      path.join(target, "deck", "slides", "cover.html"),
+      [
+        '<div class="stage-minimal">',
+        "  <h1>Flow Selector Deck</h1>",
+        '  <svg id="attr-only-svg" viewBox="0 0 240 48" aria-hidden="true">',
+        '    <path id="attr-wire" data-flow d="M 10 24 L 220 24" marker-end="url(#arrow-blue)"></path>',
+        "  </svg>",
+        "</div>",
+      ].join("\n") + "\n",
+      "utf8",
+    );
+    fs.writeFileSync(
+      path.join(target, "deck", "slides", "cover.css"),
+      [
+        "#cover #attr-only-svg { width: 240px; height: 48px; display: block; }",
+        "#cover #attr-only-svg path[data-flow] { fill: none; stroke: var(--c-focus); stroke-width: 3px; }",
+      ].join("\n") + "\n",
+      "utf8",
+    );
+    execFileSync("python3", [path.join(target, "tools", "merge_notes.py")], { stdio: "pipe" });
+    execFileSync(
+      "python3",
+      [
+        path.join(target, "deck", "build.py"),
+        "--export",
+        "--html-only",
+        "--export-dir",
+        path.join(target, "dist"),
+        "--strict",
+      ],
+      { stdio: "pipe" },
+    );
+
+    const launched = await dp.launch();
+    browser = launched.browser;
+
+    const p1 = await launched.context.newPage();
+    await p1.goto(dp.fileUrl(path.join(target, "dist", "deck.html")), { waitUntil: "load" });
+    await p1.waitForFunction(() => window.deck && typeof window.deck.go === "function");
+    const attrWireResult = await p1.evaluate(() => {
+      const src = document.getElementById("attr-wire");
+      const twins = Array.from(document.querySelectorAll("#attr-only-svg path.flow-pulse"));
+      const srcCs = getComputedStyle(src);
+      const twinCs = twins[0] ? getComputedStyle(twins[0]) : null;
+      return {
+        twinCount: twins.length,
+        srcStroke: srcCs.stroke,
+        twinStroke: twinCs ? twinCs.stroke : null,
+        twinWidth: twinCs ? parseFloat(twinCs.strokeWidth) : 0,
+      };
+    });
+    assert.equal(attrWireResult.twinCount, 1);
+    assert.notEqual(attrWireResult.srcStroke, "none");
+    assert.notEqual(attrWireResult.twinStroke, "none", "twin must retain a visible stroke when source is styled only via path[data-flow]");
+    assert.notEqual(attrWireResult.twinStroke, attrWireResult.srcStroke, "twin stroke must contrast with source wire color");
+    assert.ok(attrWireResult.twinWidth >= 5, `expected twin stroke-width >= 5px, got ${attrWireResult.twinWidth}`);
+    await p1.close();
+
+    const p2 = await launched.context.newPage();
+    await p2.goto(dp.fileUrl(path.join(REPO_ROOT, "examples", "quickstart-deck", "dist", "deck.html")), { waitUntil: "load" });
+    await p2.waitForFunction(() => window.deck && typeof window.deck.go === "function");
+    await p2.evaluate(() => window.deck.go("architecture", 3));
+    await p2.evaluate(() => {
+      document.querySelectorAll("#architecture path.flow-pulse").forEach((el) => {
+        el.style.setProperty("animation", "none", "important");
+        el.style.setProperty("stroke-dashoffset", "300", "important");
+      });
+    });
+    const svgLoc = p2.locator("#architecture .arch-arrow svg").first();
+    const withPulse = PNG.sync.read(await svgLoc.screenshot({ type: "png" }));
+    await p2.evaluate(() => {
+      document.querySelectorAll("#architecture path.flow-pulse").forEach((el) => {
+        el.style.display = "none";
+      });
+    });
+    const withoutPulse = PNG.sync.read(await svgLoc.screenshot({ type: "png" }));
+    let changedPx = 0;
+    for (let i = 0; i < withPulse.data.length; i += 4) {
+      if (
+        Math.abs(withPulse.data[i] - withoutPulse.data[i]) > 15 ||
+        Math.abs(withPulse.data[i + 1] - withoutPulse.data[i + 1]) > 15 ||
+        Math.abs(withPulse.data[i + 2] - withoutPulse.data[i + 2]) > 15
+      ) {
+        changedPx += 1;
+      }
+    }
+    assert.ok(changedPx >= 150, `expected visibly distinct flow-pulse overlay (>= 150 changed pixels), got ${changedPx}`);
+    await p2.close();
+  } finally {
+    if (browser) await browser.close();
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test("hidden data-focus targets and targets inside hidden ancestors never dim visible peers", async (t) => {
+  if (!hasPlaywright()) {
+    t.skip("Playwright/Chromium not installed in this environment");
+    return;
+  }
+  const dp = _require(path.join(REPO_ROOT, "engine", "tools", "deckpage.js"));
+  const tmp = makeTempDir("ode-focus-hidden-");
+  const target = path.join(tmp, "focus-hidden-deck");
+  let browser = null;
+  try {
+    execFileSync(
+      "python3",
+      [
+        path.join(REPO_ROOT, "scripts", "scaffold-deck.py"),
+        target,
+        "--slug",
+        "focus-hidden-deck",
+        "--title",
+        "Focus Hidden Deck",
+        "--no-host-assets",
+      ],
+      { stdio: "pipe" },
+    );
+    fs.writeFileSync(
+      path.join(target, "deck", "spec.yaml"),
+      [
+        "meta:",
+        '  title: "Focus Hidden Deck"',
+        '  subtitle: "Test"',
+        '  presenter: "Test"',
+        '  org: "Test"',
+        '  brand_mode: "editorial-light"',
+        "slides:",
+        "  - id: cover",
+        "    kind: cover",
+        "    title: Focus Hidden Deck",
+        "    steps: 3",
+      ].join("\n") + "\n",
+      "utf8",
+    );
+    fs.writeFileSync(
+      path.join(target, "deck", "slides", "cover.html"),
+      [
+        '<div class="vis-demo">',
+        '  <div id="vis-peer" class="card-soft" data-in="1" data-focus="1">Visible peer</div>',
+        '  <div id="direct-hidden" class="card-soft" data-in="3" data-focus="2 3">Direct hidden</div>',
+        '  <div id="hidden-parent" data-in="3"><div id="nested-hidden" class="card-soft" data-focus="2">Nested hidden</div></div>',
+        "</div>",
+      ].join("\n") + "\n",
+      "utf8",
+    );
+    fs.writeFileSync(
+      path.join(target, "deck", "slides", "cover.css"),
+      "#cover .vis-demo { display: grid; gap: 16px; padding: 64px 102px; font-size: 30px; }\n",
+      "utf8",
+    );
+    fs.writeFileSync(
+      path.join(target, "deck", "notes_parts", "cover.yaml"),
+      [
+        "notes:",
+        '  - - "▸ Peer opens."',
+        '    - "Step one."',
+        '  - - "▸ Hidden targets stay off."',
+        '    - "Peer stays undimmed on step two."',
+        '  - - "▸ Direct target enters."',
+        '    - "Step three spotlights the newly revealed card."',
+      ].join("\n") + "\n",
+      "utf8",
+    );
+    execFileSync("python3", [path.join(target, "tools", "merge_notes.py")], { stdio: "pipe" });
+    execFileSync(
+      "python3",
+      [
+        path.join(target, "deck", "build.py"),
+        "--export",
+        "--html-only",
+        "--export-dir",
+        path.join(target, "dist"),
+        "--strict",
+      ],
+      { stdio: "pipe" },
+    );
+
+    const launched = await dp.launch();
+    browser = launched.browser;
+    const page = await launched.context.newPage();
+    await page.goto(dp.fileUrl(path.join(target, "dist", "deck.html")), { waitUntil: "load" });
+    await page.waitForFunction(() => window.deck && typeof window.deck.go === "function");
+
+    const snapshot = () =>
+      page.evaluate(() =>
+        ["vis-peer", "direct-hidden", "nested-hidden"].map((id) => {
+          const el = document.getElementById(id);
+          return {
+            id,
+            focused: el.classList.contains("is-focused"),
+            dimmed: el.classList.contains("is-dimmed"),
+            opacity: getComputedStyle(el).opacity,
+          };
+        }),
+      );
+
+    await page.evaluate(() => window.deck.go(1, 2));
+    assert.deepEqual(await snapshot(), [
+      { id: "vis-peer", focused: false, dimmed: false, opacity: "1" },
+      { id: "direct-hidden", focused: false, dimmed: false, opacity: "0" },
+      { id: "nested-hidden", focused: false, dimmed: false, opacity: "1" },
+    ]);
+
+    await page.evaluate(() => window.deck.go(1, 3));
+    const step3 = await snapshot();
+    assert.equal(step3[0].focused, false);
+    assert.equal(step3[0].dimmed, true);
+    assert.equal(step3[1].focused, true);
+    assert.equal(step3[1].dimmed, false);
+    assert.equal(step3[2].focused, false);
+    assert.equal(step3[2].dimmed, true);
+  } finally {
+    if (browser) await browser.close();
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test("html.is-export screen mode keeps readable contrast across all brand modes and @media print preserves shared .hl-focus.is-focused", async (t) => {
+  if (!hasPlaywright()) {
+    t.skip("Playwright/Chromium not installed in this environment");
+    return;
+  }
+  const dp = _require(path.join(REPO_ROOT, "engine", "tools", "deckpage.js"));
+  const tmp = makeTempDir("ode-export-contrast-");
+  let browser = null;
+  try {
+    const launched = await dp.launch();
+    browser = launched.browser;
+
+    for (const mode of ["editorial-light", "editorial-slate", "editorial-ink"]) {
+      const target = path.join(tmp, `deck-${mode}`);
+      execFileSync(
+        "python3",
+        [
+          path.join(REPO_ROOT, "scripts", "scaffold-deck.py"),
+          target,
+          "--slug",
+          `deck-${mode}`,
+          "--title",
+          `Deck ${mode}`,
+          "--brand-mode",
+          mode,
+          "--no-host-assets",
+        ],
+        { stdio: "pipe" },
+      );
+      fs.writeFileSync(
+        path.join(target, "deck", "spec.yaml"),
+        [
+          "meta:",
+          `  title: "Deck ${mode}"`,
+          '  subtitle: "Test"',
+          '  presenter: "Test"',
+          '  org: "Test"',
+          `  brand_mode: "${mode}"`,
+          "slides:",
+          "  - id: cover",
+          "    kind: cover",
+          `    title: "Deck ${mode}"`,
+          "    steps: 2",
+        ].join("\n") + "\n",
+        "utf8",
+      );
+      fs.writeFileSync(
+        path.join(target, "deck", "slides", "cover.html"),
+        [
+          '<div class="mode-demo">',
+          '  <div id="focused-plain" class="card-soft" data-focus="1">Focused plain</div>',
+          '  <div id="dimmed-peer" class="card-soft" data-focus="2">Dimmed peer</div>',
+          '  <div id="shared-block" class="card-soft hl-focus hl-focus--good" data-focus="1">Shared block</div>',
+          '  <p><mark id="shared-inline" class="hl-focus" data-focus="1">Shared inline</mark></p>',
+          "</div>",
+        ].join("\n") + "\n",
+        "utf8",
+      );
+      fs.writeFileSync(
+        path.join(target, "deck", "slides", "cover.css"),
+        "#cover .mode-demo { display: grid; gap: 16px; padding: 64px 102px; font-size: 30px; }\n",
+        "utf8",
+      );
+      fs.writeFileSync(
+        path.join(target, "deck", "notes_parts", "cover.yaml"),
+        [
+          "notes:",
+          '  - - "▸ Step one."',
+          '    - "First beat."',
+          '  - - "▸ Step two."',
+          '    - "Second beat in export check."',
+        ].join("\n") + "\n",
+        "utf8",
+      );
+      execFileSync("python3", [path.join(target, "tools", "merge_notes.py")], { stdio: "pipe" });
+      execFileSync(
+        "python3",
+        [
+          path.join(target, "deck", "build.py"),
+          "--export",
+          "--html-only",
+          "--export-dir",
+          path.join(target, "dist"),
+          "--strict",
+        ],
+        { stdio: "pipe" },
+      );
+
+      const page = await launched.context.newPage();
+      await page.goto(dp.fileUrl(path.join(target, "dist", "deck.html")) + "?export=1", { waitUntil: "load" });
+      await page.waitForFunction(() => window.deck && typeof window.deck.go === "function");
+      await page.evaluate(() => window.deck.go(1, 1));
+
+      const exportState = await page.evaluate(() => ({
+        isExport: document.documentElement.classList.contains("is-export"),
+        peerHasDimmed: document.getElementById("dimmed-peer").classList.contains("is-dimmed"),
+        peerOpacity: getComputedStyle(document.getElementById("dimmed-peer")).opacity,
+        focusedBg: getComputedStyle(document.getElementById("focused-plain")).backgroundColor,
+        focusedShadow: getComputedStyle(document.getElementById("focused-plain")).boxShadow,
+      }));
+      assert.equal(exportState.isExport, true);
+      assert.equal(exportState.peerHasDimmed, true);
+      assert.equal(exportState.peerOpacity, "1", `${mode}: html.is-export screen mode must keep dimmed peer at opacity 1`);
+      assert.notEqual(exportState.focusedBg, "rgba(0, 0, 0, 0)");
+      assert.notEqual(exportState.focusedShadow, "none");
+
+      if (mode === "editorial-light") {
+        await page.emulateMedia({ media: "print" });
+        const printShared = await page.evaluate(() => ({
+          plainBg: getComputedStyle(document.getElementById("focused-plain")).backgroundColor,
+          plainShadow: getComputedStyle(document.getElementById("focused-plain")).boxShadow,
+          sharedBlockBg: getComputedStyle(document.getElementById("shared-block")).backgroundColor,
+          sharedBlockShadow: getComputedStyle(document.getElementById("shared-block")).boxShadow,
+          sharedInlineBg: getComputedStyle(document.getElementById("shared-inline")).backgroundColor,
+          sharedInlineShadow: getComputedStyle(document.getElementById("shared-inline")).boxShadow,
+        }));
+        assert.equal(printShared.plainBg, "rgba(0, 0, 0, 0)");
+        assert.equal(printShared.plainShadow, "none");
+        assert.notEqual(printShared.sharedBlockBg, "rgba(0, 0, 0, 0)", "print must preserve .hl-focus block background when sharing .is-focused");
+        assert.notEqual(printShared.sharedBlockShadow, "none", "print must preserve .hl-focus block accent when sharing .is-focused");
+        assert.notEqual(printShared.sharedInlineBg, "rgba(0, 0, 0, 0)", "print must preserve .hl-focus inline background when sharing .is-focused");
+        assert.notEqual(printShared.sharedInlineShadow, "none", "print must preserve .hl-focus inline accent when sharing .is-focused");
+      }
+      await page.close();
+    }
+
+    const qsPage = await launched.context.newPage();
+    await qsPage.goto(dp.fileUrl(path.join(REPO_ROOT, "examples", "quickstart-deck", "dist", "deck.html")) + "?export=1", { waitUntil: "load" });
+    await qsPage.waitForFunction(() => window.deck && typeof window.deck.go === "function");
+    for (const step of [2, 3, 4]) {
+      await qsPage.evaluate((k) => window.deck.go("architecture", k), step);
+      const opacities = await qsPage.evaluate(() =>
+        Array.from(document.querySelectorAll("#architecture .arch-box.is-in")).map((el) => ({
+          id: el.id,
+          opacity: getComputedStyle(el).opacity,
+        })),
+      );
+      assert.ok(opacities.length >= 2);
+      for (const item of opacities) {
+        assert.equal(item.opacity, "1", `quickstart architecture step ${step} (${item.id}) must stay opacity 1 in ?export=1`);
+      }
+    }
+    await qsPage.close();
+  } finally {
+    if (browser) await browser.close();
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test("flow-pulse preserves author geometry and visibility classes while overriding source paint", async (t) => {
+  if (!hasPlaywright()) {
+    t.skip("Playwright/Chromium not installed in this environment");
+    return;
+  }
+  const dp = _require(path.join(REPO_ROOT, "engine", "tools", "deckpage.js"));
+  const tmp = makeTempDir("ode-flow-classes-");
+  const target = path.join(tmp, "flow-classes-deck");
+  let browser = null;
+  try {
+    execFileSync(
+      "python3",
+      [
+        path.join(REPO_ROOT, "scripts", "scaffold-deck.py"),
+        target,
+        "--slug",
+        "flow-classes-deck",
+        "--title",
+        "Flow Classes Deck",
+        "--no-host-assets",
+      ],
+      { stdio: "pipe" },
+    );
+    fs.writeFileSync(
+      path.join(target, "deck", "slides", "cover.html"),
+      [
+        '<div class="stage-minimal">',
+        "  <h1>Flow Classes Deck</h1>",
+        '  <svg id="class-route-svg" viewBox="0 0 280 96" aria-hidden="true">',
+        '    <path id="class-wire" class="wire verify-route" data-flow d="M 12 24 L 260 24" marker-end="url(#arrow-blue)"></path>',
+        '    <path id="attr-wire" class="wire" data-flow d="M 12 64 L 260 64" stroke="#2f6d65" stroke-width="2" stroke-dasharray="4 3" transform="translate(0 12)"></path>',
+        "  </svg>",
+        "</div>",
+      ].join("\n") + "\n",
+      "utf8",
+    );
+    fs.writeFileSync(
+      path.join(target, "deck", "slides", "cover.css"),
+      [
+        "#cover #class-route-svg { width: 280px; height: 96px; display: block; }",
+        "#cover path.wire { fill: none; stroke: #2f6d65; stroke-width: 2px; stroke-dasharray: 4 3; stroke-linecap: butt; }",
+        "#cover path.verify-route { transform: translateY(16px); stroke: #2f6d65; }",
+        "#cover.verify-hide path.verify-route { display: none; }",
+      ].join("\n") + "\n",
+      "utf8",
+    );
+    execFileSync("python3", [path.join(target, "tools", "merge_notes.py")], { stdio: "pipe" });
+    execFileSync(
+      "python3",
+      [
+        path.join(target, "deck", "build.py"),
+        "--export",
+        "--html-only",
+        "--export-dir",
+        path.join(target, "dist"),
+        "--strict",
+      ],
+      { stdio: "pipe" },
+    );
+
+    const launched = await dp.launch();
+    browser = launched.browser;
+    const page = await launched.context.newPage();
+    await page.goto(dp.fileUrl(path.join(target, "dist", "deck.html")), { waitUntil: "load" });
+    await page.waitForFunction(() => window.deck && typeof window.deck.go === "function");
+
+    const beforeHide = await page.evaluate(() => {
+      const readPair = (id) => {
+        const src = document.getElementById(id);
+        const twin = src.nextElementSibling;
+        const srcCs = getComputedStyle(src);
+        const twinCs = getComputedStyle(twin);
+        return {
+          twinIsPulse: twin.classList.contains("flow-pulse"),
+          srcTransform: srcCs.transform,
+          twinTransform: twinCs.transform,
+          srcDisplay: srcCs.display,
+          twinDisplay: twinCs.display,
+          srcStroke: srcCs.stroke,
+          twinStroke: twinCs.stroke,
+          srcDash: srcCs.strokeDasharray,
+          twinDash: twinCs.strokeDasharray,
+          twinWidth: parseFloat(twinCs.strokeWidth),
+          twinFill: twinCs.fill,
+          twinMarkerEnd: twinCs.markerEnd,
+          twinPointerEvents: twinCs.pointerEvents,
+        };
+      };
+      return {
+        classed: readPair("class-wire"),
+        attributed: readPair("attr-wire"),
+      };
+    });
+
+    assert.equal(beforeHide.classed.twinIsPulse, true);
+    assert.equal(beforeHide.classed.srcTransform, "matrix(1, 0, 0, 1, 0, 16)");
+    assert.equal(beforeHide.classed.twinTransform, "matrix(1, 0, 0, 1, 0, 16)");
+    assert.notEqual(beforeHide.classed.srcDisplay, "none");
+    assert.notEqual(beforeHide.classed.twinDisplay, "none");
+    assert.equal(beforeHide.classed.srcStroke, "rgb(47, 109, 101)");
+    assert.notEqual(beforeHide.classed.twinStroke, beforeHide.classed.srcStroke);
+    assert.notEqual(beforeHide.classed.twinDash, beforeHide.classed.srcDash);
+    assert.ok(beforeHide.classed.twinWidth >= 5.5, `expected twin stroke-width >= 5.5px, got ${beforeHide.classed.twinWidth}`);
+    assert.equal(beforeHide.classed.twinFill, "none");
+    assert.equal(beforeHide.classed.twinMarkerEnd, "none");
+    assert.equal(beforeHide.classed.twinPointerEvents, "none");
+
+    assert.equal(beforeHide.attributed.twinIsPulse, true);
+    assert.equal(beforeHide.attributed.srcTransform, "matrix(1, 0, 0, 1, 0, 12)");
+    assert.equal(beforeHide.attributed.twinTransform, "matrix(1, 0, 0, 1, 0, 12)");
+    assert.equal(beforeHide.attributed.srcStroke, "rgb(47, 109, 101)");
+    assert.notEqual(beforeHide.attributed.twinStroke, beforeHide.attributed.srcStroke);
+    assert.notEqual(beforeHide.attributed.twinDash, beforeHide.attributed.srcDash);
+
+    await page.evaluate(() => document.getElementById("cover").classList.add("verify-hide"));
+    const whileHidden = await page.evaluate(() => {
+      const src = document.getElementById("class-wire");
+      const twin = src.nextElementSibling;
+      return {
+        srcDisplay: getComputedStyle(src).display,
+        twinDisplay: getComputedStyle(twin).display,
+      };
+    });
+    assert.equal(whileHidden.srcDisplay, "none");
+    assert.equal(whileHidden.twinDisplay, "none");
+
+    await page.evaluate(() => document.getElementById("cover").classList.remove("verify-hide"));
+    const afterRestore = await page.evaluate(() => {
+      const src = document.getElementById("class-wire");
+      const twin = src.nextElementSibling;
+      return {
+        srcDisplay: getComputedStyle(src).display,
+        twinDisplay: getComputedStyle(twin).display,
+      };
+    });
+    assert.notEqual(afterRestore.srcDisplay, "none");
+    assert.notEqual(afterRestore.twinDisplay, "none");
+    await page.close();
+  } finally {
+    if (browser) await browser.close();
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test("flow-pulse keeps pl-flow animating despite author class animation while honoring transform, display, reduced-motion, export, and print", async (t) => {
+  if (!hasPlaywright()) {
+    t.skip("Playwright/Chromium not installed in this environment");
+    return;
+  }
+  const dp = _require(path.join(REPO_ROOT, "engine", "tools", "deckpage.js"));
+  const tmp = makeTempDir("ode-flow-anim-");
+  const target = path.join(tmp, "quickstart-copy");
+  let browser = null;
+  try {
+    fs.cpSync(path.join(REPO_ROOT, "examples", "quickstart-deck"), target, { recursive: true });
+    const archCssPath = path.join(target, "deck", "slides", "architecture.css");
+    fs.appendFileSync(
+      archCssPath,
+      [
+        "",
+        "@keyframes wire-enter { from { opacity: 0 } to { opacity: 1 } }",
+        "#architecture .sketch-path {",
+        "  animation: wire-enter 150ms ease-out both;",
+        "  stroke-dashoffset: 0;",
+        "  transform: translateY(6px);",
+        "}",
+        "#architecture.verify-hide .sketch-path { display: none; }",
+        "",
+      ].join("\n"),
+      "utf8",
+    );
+    execFileSync(
+      "python3",
+      [
+        path.join(target, "deck", "build.py"),
+        "--export",
+        "--html-only",
+        "--export-dir",
+        path.join(target, "dist"),
+        "--strict",
+      ],
+      { stdio: "pipe" },
+    );
+
+    const launched = await dp.launch();
+    browser = launched.browser;
+    const page = await launched.context.newPage();
+    await page.goto(dp.fileUrl(path.join(target, "dist", "deck.html")), { waitUntil: "load" });
+    await page.waitForFunction(() => window.deck && typeof window.deck.go === "function");
+    await page.evaluate(() => window.deck.go("architecture", 4));
+    await page.waitForTimeout(220);
+
+    const sample1 = await page.evaluate(() => {
+      const srcs = Array.from(document.querySelectorAll("#architecture path.sketch-path[data-flow]"));
+      const pulses = Array.from(document.querySelectorAll("#architecture path.flow-pulse"));
+      return {
+        srcAnimNames: srcs.map((el) => getComputedStyle(el).animationName),
+        pulses: pulses.map((el) => {
+          const cs = getComputedStyle(el);
+          return {
+            animationName: cs.animationName,
+            animationIterationCount: cs.animationIterationCount,
+            animationPlayState: cs.animationPlayState,
+            strokeDashoffset: cs.strokeDashoffset,
+            transform: cs.transform,
+            display: cs.display,
+          };
+        }),
+      };
+    });
+    assert.ok(sample1.pulses.length >= 2, "expected flow-pulse overlays on architecture slide");
+    for (const name of sample1.srcAnimNames) {
+      assert.equal(name, "wire-enter");
+    }
+    for (const p of sample1.pulses) {
+      assert.equal(p.animationName, "pl-flow");
+      assert.equal(p.animationIterationCount, "infinite");
+      assert.equal(p.animationPlayState, "running");
+      assert.equal(p.transform, "matrix(1, 0, 0, 1, 0, 6)");
+      assert.notEqual(p.display, "none");
+    }
+
+    await page.waitForTimeout(140);
+    const offsets2 = await page.evaluate(() =>
+      Array.from(document.querySelectorAll("#architecture path.flow-pulse")).map((el) => getComputedStyle(el).strokeDashoffset),
+    );
+    for (let i = 0; i < sample1.pulses.length; i += 1) {
+      assert.notEqual(
+        offsets2[i],
+        sample1.pulses[i].strokeDashoffset,
+        `flow-pulse[${i}] strokeDashoffset must animate across samples (stuck at ${offsets2[i]})`,
+      );
+    }
+
+    await page.evaluate(() => document.getElementById("architecture").classList.add("verify-hide"));
+    const hiddenDisplays = await page.evaluate(() =>
+      Array.from(document.querySelectorAll("#architecture path.flow-pulse")).map((el) => getComputedStyle(el).display),
+    );
+    for (const d of hiddenDisplays) assert.equal(d, "none");
+
+    await page.evaluate(() => document.getElementById("architecture").classList.remove("verify-hide"));
+    const restoredDisplays = await page.evaluate(() =>
+      Array.from(document.querySelectorAll("#architecture path.flow-pulse")).map((el) => getComputedStyle(el).display),
+    );
+    for (const d of restoredDisplays) assert.notEqual(d, "none");
+
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const reduced = await page.evaluate(() =>
+      Array.from(document.querySelectorAll("#architecture path.flow-pulse")).map((el) => {
+        const cs = getComputedStyle(el);
+        return { display: cs.display, animationName: cs.animationName };
+      }),
+    );
+    for (const r of reduced) {
+      assert.equal(r.display, "none");
+      assert.equal(r.animationName, "none");
+    }
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+
+    await page.emulateMedia({ media: "print" });
+    const printed = await page.evaluate(() =>
+      Array.from(document.querySelectorAll("#architecture path.flow-pulse")).map((el) => {
+        const cs = getComputedStyle(el);
+        return { display: cs.display, animationName: cs.animationName };
+      }),
+    );
+    for (const r of printed) {
+      assert.equal(r.display, "none");
+      assert.equal(r.animationName, "none");
+    }
+    await page.emulateMedia({ media: "screen" });
+    await page.close();
+
+    const exportPage = await launched.context.newPage();
+    await exportPage.goto(dp.fileUrl(path.join(target, "dist", "deck.html")) + "?export=1", { waitUntil: "load" });
+    await exportPage.waitForFunction(() => window.deck && typeof window.deck.go === "function");
+    await exportPage.evaluate(() => window.deck.go("architecture", 4));
+    const exported = await exportPage.evaluate(() => ({
+      isExport: document.documentElement.classList.contains("is-export"),
+      pulses: Array.from(document.querySelectorAll("#architecture path.flow-pulse")).map((el) => {
+        const cs = getComputedStyle(el);
+        return { display: cs.display, animationName: cs.animationName };
+      }),
+    }));
+    assert.equal(exported.isExport, true);
+    assert.ok(exported.pulses.length >= 2);
+    for (const r of exported.pulses) {
+      assert.equal(r.display, "none");
+      assert.equal(r.animationName, "none");
+    }
+    await exportPage.close();
+  } finally {
+    if (browser) await browser.close();
     fs.rmSync(tmp, { recursive: true, force: true });
   }
 });

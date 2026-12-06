@@ -70,7 +70,7 @@ Install the skills with `npx skills add fruzzinn/aa-de` or point any coding agen
 ## Contributor Workflow
 
 ```bash
-git clone https://github.com/fruzzinn/aa-de.git aa-de
+git clone <repo-url> aa-de
 cd aa-de
 npm ci --ignore-scripts
 npm run build   # rebuild examples/quickstart-deck/dist/deck.html

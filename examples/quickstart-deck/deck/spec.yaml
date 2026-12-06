@@ -23,7 +23,7 @@ slides:
     kind: concept
     chapter: 1
     title: "How the v2 Engine Builds"
-    steps: 3
+    steps: 4
   - id: prerequisites
     kind: concept
     chapter: 1
